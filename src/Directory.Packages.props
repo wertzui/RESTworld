@@ -14,7 +14,7 @@
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="CsvHelper" Version="34.1.0" />
     <PackageVersion Include="EntityFrameworkCore.Parallel" Version="7.0.2" />
-    <PackageVersion Include="HAL.AspNetCore.OData" Version="23.1.0" />
+    <PackageVersion Include="HAL.AspNetCore.OData" Version="23.1.1" />
     <PackageVersion Include="HAL.Client.Net" Version="12.0.1" />
     <PackageVersion Include="HAL.Common" Version="10.0.1" />
     <PackageVersion Include="HealthChecks.Kubernetes.Aspire" Version="3.0.0" />
