@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESTworld – HAL, HAL-FORMS and OData pipeline for ASP.NET Core and EF Core</title>
+  <meta name="description" content="RESTworld is a request pipeline for ASP.NET Core and EF Core. Register an entity, its DTOs and a mapper to get a HAL, HAL-FORMS and OData API, plus an Angular client that renders lists and forms from the API description.">
+  <meta name="theme-color" content="#030b17">
+  <meta property="og:title" content="RESTworld – HAL, HAL-FORMS and OData pipeline for ASP.NET Core">
+  <meta property="og:description" content="Entity, DTOs and mapper in. HAL API, OData queries, HAL-FORMS templates and an Angular client out.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/og-logo.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="rw-logo tile" data-rw-logo role="img" aria-label="RESTworld logo"><img src="assets/logo.svg" alt=""></span><span>REST<b>world</b></span></a>
+    <div class="nav-links">
+      <a href="#what">What it is</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#features">Features</a>
+      <a href="#frontend">Frontend</a>
+      <a href="#start">Get started</a>
+      <a class="btn small" href="https://github.com/wertzui/RESTworld">★ GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow"><i></i> <span class="net">ASP.NET Core · EF Core</span> · HAL · OData · <span class="ng">Angular</span></div>
+      <h1><span class="in">Your entities and DTOs go in.</span><span class="out grad-text">A self-describing API and its UI come out.</span></h1>
+      <p class="lead">
+        RESTworld is a <b>request pipeline for .NET</b>. Register an entity, its DTOs and a mapper &ndash;
+        RESTworld supplies the controller, the OData query engine, authorization hooks, validation, hypermedia links and
+        form templates. Then the <b>Angular client renders tables and forms from the API description</b>.
+        The clients follow links and read templates; they do not build URLs.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#start">Quick start</a>
+        <a class="btn" href="https://github.com/wertzui/RESTworld/blob/main/doc/index.md">Documentation</a>
+        <a class="btn" href="https://github.com/wertzui/RESTworld/tree/main/src/Example/ExampleBlog">Example project</a>
+      </div>
+      <div class="install">
+        <span class="prompt">$</span>
+        <code id="install-cmd">dotnet add package RESTworld.AspNetCore</code>
+        <button class="copy" data-copy="#install-cmd">COPY</button>
+      </div>
+      <div class="badges">
+        <a href="https://www.nuget.org/packages/RESTworld.AspNetCore/"><img alt="NuGet version" src="https://img.shields.io/nuget/v/RESTworld.AspNetCore?logo=dotnet&label=RESTworld.AspNetCore&color=0890b0"></a>
+        <a href="https://www.nuget.org/packages/RESTworld.AspNetCore/"><img alt="NuGet downloads" src="https://img.shields.io/nuget/dt/RESTworld.AspNetCore?label=downloads&color=85c73f"></a>
+        <a href="https://www.npmjs.com/package/@wertzui/ngx-restworld-client"><img alt="npm version" src="https://img.shields.io/npm/v/%40wertzui%2Fngx-restworld-client?logo=angular&label=ngx-restworld-client&color=0890b0"></a>
+        <a href="https://github.com/wertzui/RESTworld/blob/main/LICENSE"><img alt="License: Unlicense" src="https://img.shields.io/badge/license-Unlicense-85c73f"></a>
+      </div>
+    </div>
+
+    <div class="orbit-stage" aria-hidden="true" style="container-type:inline-size">
+      <div class="ring"></div>
+      <div class="ring r2"></div>
+      <div class="core"><span class="rw-logo" data-rw-logo><img src="assets/logo-orbit.svg" alt=""></span></div>
+      <div class="orbit">
+      <div class="chip b" style="--a:-90deg;--r:50cqw"><span>HAL</span></div>
+      <div class="chip g" style="--a:-45deg;--r:41cqw"><span>OData</span></div>
+      <div class="chip b" style="--a:0deg;--r:50cqw"><span>HAL-FORMS</span></div>
+      <div class="chip p" style="--a:45deg;--r:41cqw"><span>Mapperly</span></div>
+      <div class="chip p" style="--a:90deg;--r:50cqw"><span>EF Core</span></div>
+      <div class="chip g" style="--a:135deg;--r:41cqw"><span>MCP</span></div>
+      <div class="chip r" style="--a:180deg;--r:50cqw"><span>PrimeNG</span></div>
+      <div class="chip r" style="--a:225deg;--r:41cqw"><span>Angular</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= WHAT IT IS ======================= -->
+<section id="what">
+  <div class="wrap">
+    <div class="kicker reveal">Overview</div>
+    <h2 class="reveal">Generic controllers and services, <span class="grad-text">instantiated with your types</span></h2>
+    <p class="section-lead reveal">
+      RESTworld does not generate controllers into your project. It provides <b>generic controllers and services</b>
+      that become endpoints once registered with an entity and its DTOs. Query parsing, paging, concurrency checks,
+      authorization hooks, HAL links and HAL-FORMS templates are part of the pipeline. You provide the entity, the DTOs and a mapper.
+    </p>
+
+    <div class="three">
+      <div class="card arrow-mid reveal">
+        <div class="step net">YOU WRITE · C#</div>
+        <h3>Domain types</h3>
+        <p>A plain EF Core entity, up to six DTO types annotated with the usual <code>DataAnnotations</code>, and a Mapperly mapper.</p>
+        <ul>
+          <li>Post.cs</li>
+          <li>PostCreateDto / PostGetFullDto …</li>
+          <li>PostMapper (source-generated)</li>
+        </ul>
+      </div>
+      <div class="card arrow-mid reveal">
+        <div class="step rw">RESTWORLD RUNS</div>
+        <h3>Pipeline</h3>
+        <p>One <code>AddCrudPipeline&lt;…&gt;()</code> call registers routing, OData, services, authorization hooks, validators and HAL building for that resource.</p>
+        <ul>
+          <li>GET / POST / PUT / PATCH / DELETE</li>
+          <li>$filter · $orderby · $top · $skip</li>
+          <li>/new · /history · text/csv on request</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <div class="step ng">YOU GET · API + UI</div>
+        <h3>Self-describing API</h3>
+        <p>The home document links every resource. Forms are generated from your DTO annotations, including foreign-key dropdowns. Clients follow links instead of building URLs.</p>
+        <ul>
+          <li>HAL home resource + curies</li>
+          <li>HAL-FORMS templates per resource</li>
+          <li>Angular pages without per-model code</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <div><strong class="c-net">1</strong><span>registration call per resource</span></div>
+      <div><strong class="grad-text">10</strong><span>pipeline stages from request to result</span></div>
+      <div><strong class="grad-text">6</strong><span>DTO roles with a clear job each</span></div>
+      <div><strong class="c-ng">4</strong><span>hook stages: service, mapping, authorization pre/post</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONE REGISTRATION ======================= -->
+<section id="stack">
+  <div class="wrap">
+    <div class="kicker net reveal">Usage</div>
+    <h2 class="reveal">Registering a <span class="grad-net">Blog</span> resource</h2>
+    <p class="section-lead reveal">
+      The responses on the right are produced by the registration on the left. They were captured from the
+      <a href="https://github.com/wertzui/RESTworld/tree/main/src/Example/ExampleBlog">ExampleBlog</a> sample and shortened.
+    </p>
+
+    <div class="split stack reveal">
+      <div>
+        <div class="stack-label net">// you write (C#)</div>
+        <div class="window net">
+          <div class="window-bar"><i></i><i></i><i></i><span>ExampleBlog/Program.cs</span></div>
+          <div class="code" data-lang="cs"><script type="text/plain">var builder = WebApplication.CreateBuilder(args);
+var rw = builder.AddRestWorld();               // HAL, OData, OpenAPI, OTel, health
+
+rw.AddDbContextFactoryWithDefaults<BlogDatabase>();
+
+// entity + DTOs + mapper = a complete CRUD resource
+rw.AddCrudPipeline<BlogDatabase, Blog,
+    BlogCreateDto, BlogQueryDto, BlogGetListDto,
+    BlogGetFullDto, BlogUpdateDto>();
+rw.AddCrudMapper<Blog,
+    BlogCreateDto, BlogQueryDto, BlogGetListDto,
+    BlogGetFullDto, BlogUpdateDto, BlogMapper>();
+
+var app = builder.Build();
+app.UseRestWorld();                            // middleware, Swagger, /health/*
+await app.RunAsync();</script></div>
+        </div>
+      </div>
+
+      <div class="stack-right">
+        <div class="stack-label">// RESTworld serves</div>
+        <div class="tabs" data-tabs>
+          <button class="tab active" data-tab="t-list">GET /Post</button>
+          <button class="tab" data-tab="t-form">GET /Post/new</button>
+          <button class="tab" data-tab="t-patch">PATCH /Post</button>
+          <button class="tab" data-tab="t-home">GET /</button>
+        </div>
+        <div class="window">
+          <div class="panel active" id="t-list">
+            <div class="window-bar"><span>Accept: application/hal+json</span></div>
+            <div class="code fill" data-lang="json"><script type="text/plain">{
+  "currentPage": 1,
+  "totalPages": 56,
+  "_embedded": {
+    "items": [{
+      "headline": "Post number 2",
+      "authorId": 1, "blogId": 1,
+      "state": "published",
+      "lastChangedAt": "2021-01-01T22:04:05+01:00",
+      "timestamp": "AAAAAAAAKbw=",
+      "id": 2,
+      "_links": {
+        "self":   [{ "href": "https://localhost:5432/Post/2" }],
+        "delete": [{ "href": "https://localhost:5432/Post/2?timestamp=AAAAAAAAKbw" }]
+      }
+    }]
+  },
+  "_links": {
+    "self":  [{ "href": "https://localhost:5432/Post?$top=3" }],
+    "first": [{ "href": "https://localhost:5432/Post?$skip=0&$top=3" }],
+    "next":  [{ "href": "https://localhost:5432/Post?$skip=3&$top=3" }],
+    "last":  [{ "href": "https://localhost:5432/Post?$skip=165&$top=3" }],
+    "new":   [{ "href": "https://localhost:5432/Post/new" }]
+  }
+}</script></div>
+          </div>
+          <div class="panel" id="t-form">
+            <div class="window-bar"><span>Accept: application/prs.hal-forms+json</span></div>
+            <div class="code fill" data-lang="json"><script type="text/plain">{
+  "_templates": { "default": {
+    "method": "POST",
+    "target": "https://localhost:5432/Post",
+    "contentType": "application/json",
+    "properties": [
+      { "name": "authorId", "prompt": "Author", "required": true,
+        "options": {
+          "link": { "href": "https://localhost:5432/Author{?$filter,$orderby,$skip,$top}",
+                    "templated": true, "type": "application/hal+json" },
+          "promptField": "lastName", "valueField": "id" } },
+      { "name": "headline", "prompt": "Headline", "required": true, "type": "text" },
+      { "name": "state", "prompt": "State", "required": true,
+        "options": { "inline": [
+          { "prompt": "Draft",     "value": "draft" },
+          { "prompt": "Published", "value": "published" } ] } },
+      { "name": "text",  "type": "textarea", "required": true },
+      { "name": "image", "type": "image",
+        "restWorldImage": { "aspectRatio": 3, "resizeToWidth": 120, "resizeToHeight": 40 } }
+    ]
+  } }
+}</script></div>
+          </div>
+          <div class="panel" id="t-patch">
+            <div class="window-bar"><span>Content-Type: application/json-patch+json</span></div>
+            <div class="code fill" data-lang="json"><script type="text/plain">// create and update in ONE atomic request
+PATCH /Blog
+[
+  { "op": "add",     "path": "/-",      "value": { "name": "New blog" } },
+  { "op": "replace", "path": "/3/name", "value": "Renamed" }
+]
+
+// an invalid path, a missing id (404) or a failing "test" op (400)
+// rolls back the whole request - nothing is written.
+// Response: the created resources, followed by the updated ones.</script></div>
+          </div>
+          <div class="panel" id="t-home">
+            <div class="window-bar"><span>Accept: application/hal+json</span></div>
+            <div class="code fill" data-lang="json"><script type="text/plain">{
+  "_links": {
+    "MyEx:Blog":   [ { "name": "GetList", "href": "https://localhost:5432/Blog{?$filter,$orderby,$skip,$top}", "templated": true },
+                     { "name": "New",     "href": "https://localhost:5432/Blog/new" },
+                     { "name": "Put",     "href": "https://localhost:5432/Blog/{id}", "templated": true },
+                     { "name": "Patch",   "href": "https://localhost:5432/Blog" },
+                     { "name": "GetHistory", "href": "https://localhost:5432/Blog/history{?$at,$from,$to,...}", "templated": true } ],
+    "MyEx:Author": [ ... ],
+    "MyEx:Post":   [ ... ],
+    "curies": [ { "name": "MyEx", "href": "https://localhost:5432/swagger/index.html#/{rel}", "templated": true } ],
+    "health": [ { "name": "startup" }, { "name": "live" }, { "name": "ready" } ]
+  }
+}</script></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PIPELINE ======================= -->
+<section id="pipeline">
+  <div class="wrap">
+    <div class="kicker reveal">Request pipeline</div>
+    <h2 class="reveal">Ten stages, <span class="grad-text">four extension points</span></h2>
+    <p class="section-lead reveal">
+      A list request passes through the stages below. Select a stage to see what happens there and which extension point applies.
+    </p>
+
+    <div class="stages reveal" id="stages"></div>
+    <div class="legend reveal"><span class="f">built-in</span><span class="h">extension point</span></div>
+    <div class="stage-detail reveal">
+      <div class="card"><div class="mono" id="sd-num" style="color:var(--green);font-size:.78rem"></div><h3 id="sd-title"></h3><p id="sd-text"></p></div>
+      <div class="window"><div class="window-bar"><span id="sd-file"></span></div><div class="code" id="sd-code" data-lang="cs"></div></div>
+    </div>
+
+    <div class="write-path reveal">
+      <b>Write path</b>
+      <span class="sep">▸</span> validators (before)
+      <span class="sep">▸</span> map DTO → entity
+      <span class="sep">▸</span> validators (after)
+      <span class="sep">▸</span> <span class="hk">OnCreatingInternalAsync</span>
+      <span class="sep">▸</span> SaveChanges <span style="color:var(--muted)">(timestamp checked → 409 on conflict)</span>
+      <span class="sep">▸</span> re-read full DTO
+      <span class="sep">▸</span> <span class="hk">OnCreatedInternalAsync</span>
+    </div>
+
+    <div class="ladder">
+      <h3 class="reveal">Pipeline variants</h3>
+      <p class="sub reveal">Every variant keeps HAL, OData, versioning, caching and concurrency handling.</p>
+      <div class="tabs reveal" data-tabs>
+        <button class="tab active" data-tab="r-read">ReadPipeline</button>
+        <button class="tab" data-tab="r-crud">CrudPipeline</button>
+        <button class="tab" data-tab="r-svc">+ custom service</button>
+        <button class="tab" data-tab="r-ctrl">+ custom controller</button>
+      </div>
+      <div class="reveal">
+        <div class="panel active" id="r-read">
+          <p class="rung-info"><b>Read-only resources</b> backed by an entity or a view: statistics, lookups, reports.</p>
+          <div class="window net"><div class="window-bar"><span>Program.cs</span></div><div class="code" data-lang="cs"><script type="text/plain">rw.AddReadPipeline<BlogDatabase, Author,
+    AuthorQueryDto, AuthorListDto, AuthorFullDto>();
+rw.AddReadMapper<Author, AuthorQueryDto, AuthorListDto, AuthorFullDto, AuthorReadMapper>();
+// GET /Author and GET /Author/{id} - with OData and paging</script></div></div>
+        </div>
+        <div class="panel" id="r-crud">
+          <p class="rung-info"><b>Full CRUD</b> where the mapper is all the logic you need. Add <code>WithAuthorization</code> for a handler, or <code>ApiVersion</code> for a versioned endpoint.</p>
+          <div class="window net"><div class="window-bar"><span>Program.cs</span></div><div class="code" data-lang="cs"><script type="text/plain">rw.AddCrudPipeline<BlogDatabase, Blog,
+    BlogCreateDto, BlogQueryDto, BlogGetListDto, BlogGetFullDto, BlogUpdateDto>();
+
+// a second, versioned endpoint on the same entity, each version with its own mapper
+rw.AddCrudPipeline<BlogDatabase, Author, AuthorDtoV1, AuthorDtoV1, AuthorDtoV1, AuthorDtoV1, AuthorDtoV1>(
+    new ApiVersion(1, 0), isDeprecated: true);
+rw.AddCrudPipeline<BlogDatabase, Author, AuthorDto, AuthorDto, AuthorDto, AuthorDto, AuthorDto>(
+    new ApiVersion(2, 0));
+// clients pick one with:  Accept: application/hal+json; v=2</script></div></div>
+        </div>
+        <div class="panel" id="r-svc">
+          <p class="rung-info"><b>Business logic inside the pipeline.</b> Derive from <code>CrudServiceBase</code> and override only the hooks you need, e.g. to fill DTO properties that don't live in the database.</p>
+          <div class="window net"><div class="window-bar"><span>Program.cs</span></div><div class="code" data-lang="cs"><script type="text/plain">rw.AddCrudPipelineWithCustomServiceAndAuthorization<BlogDatabase, Post,
+    PostCreateDto, PostQueryDto, PostListDto, PostGetFullDto, PostUpdateDto,
+    PostService, BlogpostAuthorizationHandler>();
+
+rw.AddValidator<PostValidator, PostCreateDto, PostUpdateDto, Post>();
+
+// the handler filters rows and can replace responses
+public override Task<AuthorizationResult<Post, IGetListRequest<Post, PostQueryDto, PostListDto>>>
+    HandleGetListRequestAsync(AuthorizationResult<Post, IGetListRequest<Post, PostQueryDto, PostListDto>> previous,
+                              CancellationToken ct)
+    => Task.FromResult(previous.WithFilter(posts => posts.Where(p => p.Id % 2 == 0)));</script></div></div>
+        </div>
+        <div class="panel" id="r-ctrl">
+          <p class="rung-info"><b>Endpoints that don't fit CRUD.</b> Derive from <code>RestControllerBase</code>: you keep HAL, caching and versioning. Controllers are discovered by ASP.NET Core &ndash; you only register their service.</p>
+          <div class="window net"><div class="window-bar"><span>MyCustomController.cs</span></div><div class="code" data-lang="cs"><script type="text/plain">[Route("postwithauthor")]
+[ApiVersion("2")]
+public class MyCustomController : RestControllerBase
+{
+    [HttpGet("{id:long}")]
+    [Description("Gets a blog post including the author information.")]
+    [ProducesResponseType(typeof(Resource<PostWithAuthorDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<Resource<PostWithAuthorDto>>> GetPostWithAuthorAsync(long id, CancellationToken ct)
+        => /* call the service, build the HAL result with IResultFactory */;
+}
+
+// Program.cs
+services.AddScoped<MyCustomService>();   // that's all - no controller registration</script></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= UNDER THE HOOD ======================= -->
+<section id="deep">
+  <div class="wrap">
+    <div class="kicker net reveal">Query mapping</div>
+    <h2 class="reveal">OData options applied <span class="grad-net">on IQueryable</span></h2>
+    <p class="section-lead reveal">
+      Filtering and sorting run on <code>IQueryable</code>, not on lists in memory. A dedicated <code>TQueryDto</code>
+      exposes the properties &ndash; including navigation properties &ndash; a client may filter on. Mapping happens in two stages so
+      that <code>$filter=author/lastName eq 'Doe'</code> becomes a SQL join and the final projection stays lean.
+    </p>
+
+    <div class="flow reveal">
+      <div class="node net"><b>IQueryable&lt;Post&gt;</b>entity from EF Core</div>
+      <div class="arrow">→</div>
+      <div class="node net"><b>MapEntityToQuery</b>stage 1 &middot; Mapperly<small>keeps navigation properties for joins</small></div>
+      <div class="arrow">→</div>
+      <div class="node q"><b>IQueryable&lt;PostQueryDto&gt;</b>$filter · $orderby · $top · $skip<small>applied by the OData engine</small></div>
+      <div class="arrow">→</div>
+      <div class="node net"><b>MapQueryToList / Full</b>stage 2 &middot; Mapperly<small>drops what the response doesn't need</small></div>
+      <div class="arrow">→</div>
+      <div class="node sql"><b>One SQL query</b>filter, sort, page and project in the database</div>
+    </div>
+
+    <div class="deep-points">
+      <div class="card reveal"><h4>Compile-time mapping</h4><p>Mapperly generates the mapping code and exposes it as expressions EF Core can translate. Unmapped members are reported as build diagnostics.</p></div>
+      <div class="card reveal"><h4>Optimistic concurrency by default</h4><p>Updates carry the <code>timestamp</code> (rowversion). A mismatch returns <b>409 Conflict</b>. Deletes need the timestamp (<code>If-Match</code>), and the <code>delete</code> link already contains it.</p></div>
+      <div class="card reveal"><h4>Authorization that shapes the query</h4><p>A handler's <code>WithFilter</code> is applied to the <code>IQueryable</code> used for read, update and delete. Rows filtered out behave as if they never existed.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FEATURES ======================= -->
+<section id="features">
+  <div class="wrap">
+    <div class="kicker reveal">Features</div>
+    <h2 class="reveal">Built-in <span class="grad-text">features</span></h2>
+    <p class="section-lead reveal">Automatic unless noted; the rest is configured in <code>appsettings.json</code> or at registration.</p>
+
+    <div class="feature-legend"><span class="l-net">.NET backend</span><span class="l-web">protocols</span><span class="l-ops">operations</span><span class="l-ng">Angular frontend</span></div>
+    <div class="features" id="feature-grid"></div>
+  </div>
+</section>
+
+<!-- ======================= FRONTEND ======================= -->
+<section id="frontend">
+  <div class="wrap">
+    <div class="kicker ng reveal">Angular client</div>
+    <h2 class="reveal">Lists and forms <span class="grad-ng">from HAL-FORMS templates</span></h2>
+    <p class="section-lead reveal">
+      <code>@wertzui/ngx-restworld-client</code> follows HAL links and renders the HAL-FORMS templates your DTOs produced:
+      columns, filter widgets, validation, dropdowns for foreign keys and image croppers. Add a DTO property, and the column and the input appear.
+      Built on PrimeNG. The Signal Forms components are the recommended choice; the Reactive Forms components are legacy but still supported. The ASP.NET Core host of the SPA reads the API URLs from <code>appsettings.json</code> and serves them to the Angular app, which then starts at each API's home endpoint.
+    </p>
+
+    <figure class="reveal shot-main">
+      <div class="browser"><div class="bar"><i></i><i></i><i></i><div class="url">localhost:4300/list/signal/ExampleBlog/MyEx:Post</div></div>
+        <img src="assets/ui-list.png" alt="RESTworld Angular client showing a paged, sortable and filterable table of posts" loading="lazy"></div>
+      <figcaption>&lt;rw-signal-list&gt; &ndash; a sortable, OData-filterable, paged table with row actions. Columns and filters come from the <code>search</code> template. This is the unmodified ExampleBlog sample.</figcaption>
+    </figure>
+
+    <div class="split wide-right reveal" style="margin-top:36px">
+      <figure class="shot-side">
+        <div class="browser"><div class="bar"><i></i><i></i><i></i><div class="url">localhost:4300/edit/signal/ExampleBlog/MyEx:Post/…/Post/5</div></div>
+          <img src="assets/ui-edit.png" alt="RESTworld Angular client showing an edit form generated from a HAL-FORMS template" loading="lazy"></div>
+        <figcaption>&lt;rw-signal-edit&gt; &ndash; a form from the HAL-FORMS template: labels, required flags, options, text areas.</figcaption>
+      </figure>
+      <div class="window ng">
+        <div class="window-bar"><span>app.routes.ts &middot; list and edit pages for every resource</span></div>
+        <div class="code" data-lang="ts"><script type="text/plain">export const AppRoutes: Route[] = [
+  // Signal Forms (recommended)
+  {
+    path: 'list/signal/:apiName/:rel',
+    runGuardsAndResolvers: 'always',
+    component: RESTworldSignalListViewComponent,
+    data: { editLink: '/edit/signal' },
+  },
+  { path: 'edit/signal/:apiName/:rel/:uri', component: RESTworldSignalEditViewComponent },
+
+  // Reactive Forms (legacy, still supported)
+  { path: 'list/:apiName/:rel', runGuardsAndResolvers: 'always', component: RESTworldListViewComponent },
+  { path: 'edit/:apiName/:rel/:uri', component: RESTworldEditViewComponent },
+];
+
+export const AppMenu: MenuItem[] = [{
+  label: 'Examples with Signal Forms',
+  items: [{
+    label: 'Posts (Signal Forms)',
+    routerLink: ['list/signal', 'ExampleBlog', 'MyEx:Post'],
+    queryParams: { $orderby: 'lastChangedAt desc' },
+  }],
+}];</script></div>
+      </div>
+    </div>
+
+    <div class="bullets reveal">
+      <div><b>Foreign keys become dropdowns.</b> Navigation properties on your DTOs produce <code>options</code> links; the client fetches the list and renders a select.</div>
+      <div><b>Concurrency handled.</b> The form sends the timestamp it loaded; stale edits are rejected by the API.</div>
+      <div><b>Batch aware.</b> POST and PUT accept arrays, and JSON Patch mixes creates and updates in one atomic request.</div>
+      <div><b>Customizable.</b> Override the form layout via <code>#content</code>, <code>#buttons</code>, <code>#extraTabs</code> templates, or swap the PrimeNG theme.</div>
+      <div><b>Not Angular?</b> The same API works with <code>RESTworld.Client.Net</code> or any HAL-FORMS-aware consumer.</div>
+      <div><b>Signal Forms first.</b> Use the <code>rw-signal-*</code> components for new work. The Reactive Forms components (<code>rw-list</code>, <code>rw-form</code> ...) are legacy but still supported and can be mixed in one app.</div>
+    </div>
+  </div>
+</section>
+<!-- ======================= DOTNET CLIENT + AI ======================= -->
+<section id="more">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="kicker net">Consume it from .NET</div>
+      <h2>.NET client: <span class="grad-net">RESTworld.Client.Net</span></h2>
+      <p class="section-lead" style="margin-bottom:22px">
+        <code>RESTworld.Client.Net</code> and the ASP.NET Core host of the Angular SPA both read the API URLs from
+        <code>appsettings.json</code> and then call each API's home endpoint. From there the client follows templated links and pages through lists for you.
+      </p>
+      <div class="window net"><div class="window-bar"><span>appsettings.json</span></div><div class="code" data-lang="json"><script type="text/plain">"RESTworld": {
+  "ClientSettings": {
+    "ApiUrls": [
+      { "Name": "ExampleBlog", "Url": "https://localhost:5432/", "Version": 2 }
+    ]
+  }
+}</script></div></div>
+      <div class="window net" style="margin-top:14px"><div class="window-bar"><span>Worker.cs</span></div><div class="code" data-lang="cs"><script type="text/plain">// plain hosts must bind the section; an app that called AddRestWorld() already has it
+builder.Services.Configure<RestWorldClientOptions>(builder.Configuration.GetSection("RESTworld"));
+builder.AddRestWorldClients();
+
+var clients = host.Services.GetRequiredService<IRestWorldClientCollection>();
+var blog    = clients.GetClient("ExampleBlog");
+
+// follows every "next" link until the list is complete
+var posts = await blog.GetAllPagesListAsync("Post", curie: "MyEx");</script></div></div>
+    </div>
+
+    <div class="reveal">
+      <div class="kicker">Coding agents</div>
+      <h2>AI agent plugin: <span class="grad-text">17 skills</span></h2>
+      <p class="section-lead" style="margin-bottom:22px">
+        The RESTworld plugin teaches Copilot and other agents how to add an entity endpoint, DTOs, mappers, services, authorization,
+        validation, API versions, tests, .NET clients and Angular pages &ndash; following the framework conventions. The API itself can also be exposed as an
+        <b>MCP server</b> with AutoMcp.
+      </p>
+      <div class="window"><div class="window-bar"><span>terminal</span></div><div class="code" data-lang="sh"><script type="text/plain"># install the skills for Copilot CLI
+copilot plugin marketplace add wertzui/RESTworld-AI-plugin
+copilot plugin install restworld@restworld
+
+# then just ask
+> add a Product endpoint with a Category foreign key and a per-user filter</script></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= START ======================= -->
+<section id="start">
+  <div class="wrap">
+    <div class="kicker reveal">Get started</div>
+    <h2 class="reveal">Quick <span class="grad-text">start</span></h2>
+    <p class="section-lead reveal">The ExampleBlog sample is the reference for everything shown on this page &ndash; clone it, run it with Aspire and inspect it in HAL-Explorer or Swagger.</p>
+
+    <div class="steps">
+      <div class="card reveal">
+        <h3>Add the packages</h3>
+        <p>Split the solution into Api, Business, Data and Common projects and reference the matching RESTworld package in each.</p>
+        <div class="window"><div class="code" data-lang="sh"><script type="text/plain">dotnet add package RESTworld.AspNetCore
+dotnet add package RESTworld.Business
+dotnet add package RESTworld.EntityFrameworkCore
+dotnet add package RESTworld.Common</script></div></div>
+      </div>
+      <div class="card reveal">
+        <h3>Register your resource</h3>
+        <p>Entity, DTOs, mapper &ndash; then one pipeline registration in <code>Program.cs</code>, as shown above.</p>
+        <div class="window"><div class="code" data-lang="cs"><script type="text/plain">rw.AddCrudPipeline<Db, Entity,
+    CreateDto, QueryDto, ListDto, FullDto, UpdateDto>();
+rw.AddCrudMapper<Entity, ..., MyMapper>();
+app.UseRestWorld();</script></div></div>
+      </div>
+      <div class="card reveal">
+        <h3>Add the UI (optional)</h3>
+        <p>Host the Angular SPA next to the API or run it standalone. Point it at your API and route to <code>rw-list</code> / <code>rw-edit</code>.</p>
+        <div class="window"><div class="code" data-lang="sh"><script type="text/plain">npm i @wertzui/ngx-restworld-client
+# Program.cs of the SPA host
+builder.AddRestWorldWithSpaFrontend();</script></div></div>
+      </div>
+    </div>
+
+    <div class="docs-links reveal">
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/getting-started.md">Getting started</a>
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/choosing_a_pipeline.md">Choosing a pipeline</a>
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/dto-types.md">DTO types</a>
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/authorization.md">Authorization</a>
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/mapping-and-versioning.md">Mapping &amp; versioning</a>
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/api-extras.md">API extras</a>
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/testing.md">Testing</a>
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/client-development-angular.md">Angular client</a>
+      <a href="https://github.com/wertzui/RESTworld/blob/main/doc/how-to.md">How-to cookbook</a>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="final reveal">
+      <h2>Source, packages and <span class="grad-text">feedback</span></h2>
+      <p>RESTworld is released under the Unlicense. Report problems and requests as GitHub issues.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/wertzui/RESTworld">GitHub</a>
+        <a class="btn" href="https://github.com/wertzui/RESTworld/issues">Open an issue</a>
+        <a class="btn" href="https://www.nuget.org/packages/RESTworld.AspNetCore/">NuGet</a>
+        <a class="btn" href="https://www.npmjs.com/package/@wertzui/ngx-restworld-client">npm</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="rw-logo tile" data-rw-logo aria-hidden="true"><img src="assets/logo.svg" alt=""></span><span>REST<b>world</b></span></a>
+    <span>Unlicense &middot; built on ASP.NET Core, EF Core, HAL.NET, Mapperly and PrimeNG.</span>
+    <div class="links">
+      <a href="https://github.com/wertzui/RESTworld">GitHub</a>
+      <a href="https://github.com/wertzui/RESTworld/tree/main/doc">Documentation</a>
+      <a href="https://github.com/wertzui/RESTworld/tree/main/src/Example/ExampleBlog">ExampleBlog</a>
+      <a href="https://github.com/wertzui/RESTworld-AI-plugin">AI plugin</a>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
