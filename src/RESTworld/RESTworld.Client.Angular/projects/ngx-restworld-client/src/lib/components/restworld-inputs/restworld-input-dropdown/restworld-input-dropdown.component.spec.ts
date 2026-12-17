@@ -38,4 +38,14 @@ describe('RestWorldInputDropdownComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('passes search text and case sensitivity to the options manager', async () => {
+    fixture.componentRef.setInput('property', { name: 'test', type: 'text', options: { promptField: 'name', valueField: 'id', link: { href: '/options' } } });
+    fixture.detectChanges();
+    const update = vi.spyOn(component.optionsManager, 'updateItemsFromSearch').mockResolvedValue();
+
+    await component.onOptionsFilteredInternal({ originalEvent: new InputEvent('input'), filter: '12' });
+
+    expect(update).toHaveBeenCalledWith('12', false);
+  });
 });

@@ -46,6 +46,17 @@ describe('RestWorldSignalInputDropdownComponent', () => {
   it('should load the inline options', () => {
     expect(component.optionsManager.items.value()).toEqual([{ prompt: 'One', value: 1 }, { prompt: 'Two', value: 2 }]);
   });
+
+  it('passes search text and case sensitivity to the options manager', async () => {
+    fixture.componentRef.setInput('property', { name: 'test', type: 'text', options: { inline: [{ prompt: 'One', value: 1 }], link: { href: '/options' } } });
+    fixture.componentRef.setInput('caseSensitive', true);
+    fixture.detectChanges();
+    const update = vi.spyOn(component.optionsManager, 'updateItemsFromSearch').mockResolvedValue();
+
+    await component.onOptionsFilteredInternal({ originalEvent: new InputEvent('input'), filter: "O'Brien" });
+
+    expect(update).toHaveBeenCalledWith("O'Brien", true);
+  });
 });
 
 describe('RestWorldSignalInputDropdownComponent with a custom #inputOptionsSingle template', () => {

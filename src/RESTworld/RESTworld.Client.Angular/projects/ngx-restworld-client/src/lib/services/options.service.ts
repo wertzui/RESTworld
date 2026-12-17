@@ -33,7 +33,9 @@ export class OptionsManager<TProperty extends Property<SimpleValue, string, stri
     });
 
     public readonly filter = signal<string | undefined>(undefined);
+    private readonly _orderBy = signal<string | undefined>(undefined);
     private _lastFilter: string | undefined = undefined;
+    private _lastOrderBy: string | undefined = undefined;
     /**
      * The items the loader returned last.
      * @remarks `items.value()` cannot be used for this inside the loader, because a resource resets its value to
@@ -41,10 +43,11 @@ export class OptionsManager<TProperty extends Property<SimpleValue, string, stri
      */
     private _lastItems: TOptionsItem[] = [];
     public readonly items = resource({
-        params: () => ({ filter: this.filter(), options: this.options(), selectedValues: this.selectedValues() }),
+        params: () => ({ filter: this.filter(), orderBy: this._orderBy(), options: this.options(), selectedValues: this.selectedValues() }),
         loader: async ({ params }) => {
             const options = params.options;
             let filter = params.filter;
+            const orderBy = params.orderBy ?? this.promptField();
             const selectedValues = params.selectedValues;
 
             // We have inline options, so we don't need to load them from the server.
@@ -59,12 +62,12 @@ export class OptionsManager<TProperty extends Property<SimpleValue, string, stri
             if (filter === undefined && selectedValues.length > 0)
                 filter = `${options.valueField} in (${selectedValues})`;
 
-            // Only make the call if the filter has changed.
-            // This prevents unnecessary calls when the selected values change but the filter is the same.
-            if (filter === this._lastFilter)
+            // Avoid unnecessary calls when the selected values change but the query is the same.
+            if (filter === this._lastFilter && params.orderBy === this._lastOrderBy)
                 return this._lastItems;
 
             this._lastFilter = filter;
+            this._lastOrderBy = params.orderBy;
 
             const templatedUri = options.link?.href;
             if (!templatedUri) {
@@ -73,7 +76,7 @@ export class OptionsManager<TProperty extends Property<SimpleValue, string, stri
             }
 
             const headersWithCaching = new HttpHeaders({[NgHttpCachingHeaders.ALLOW_CACHE]: "1", [NgHttpCachingHeaders.LIFETIME]: "3000"});
-            const response = await this._client().getListByUri<TOptionsItem>(templatedUri, { $filter: filter, $top: 10 }, headersWithCaching);
+            const response = await this._client().getListByUri<TOptionsItem>(templatedUri, { $filter: filter, $orderby: orderBy, $top: 10 }, headersWithCaching);
             this._problemService.checkResponseDisplayErrorsAndThrow(response, undefined, `An error occurred while getting the selected items for the property ${this.property().name}.`);
 
             const newItems = response.body._embedded.items;
@@ -154,9 +157,32 @@ export class OptionsManager<TProperty extends Property<SimpleValue, string, stri
     /**
      * Updates the items based on the given filter.
      * @param filter The filter to use when getting the items.
+     * @param orderBy The ordering to use when getting the items.
      */
-    public async updateItemsFromFilter(filter: string | undefined): Promise<void> {
+    public async updateItemsFromFilter(filter: string | undefined, orderBy?: string): Promise<void> {
+        this._orderBy.set(orderBy);
         this.filter.set(filter);
+    }
+
+    /**
+     * Updates the items based on search text, placing exact matches first.
+     * @param searchValue The text to search for.
+     * @param caseSensitive Whether the search is case-sensitive.
+     */
+    public async updateItemsFromSearch(searchValue: string, caseSensitive: boolean): Promise<void> {
+        const field = this.promptField();
+        const promptField = caseSensitive ? field : `toupper(${field})`;
+        const value = (caseSensitive ? searchValue : searchValue.toUpperCase()).replace(/'/g, "''");
+        let filter = `contains(${promptField}, '${value}')`;
+        let exactMatch = `${promptField} eq '${value}'`;
+        const valueField = this.valueField();
+        if (valueField.toLowerCase() === 'id' && /^-?\d+$/.test(searchValue)) {
+            const idMatch = `${valueField} eq ${searchValue}`;
+            filter = `(${idMatch})  or (${filter})`;
+            exactMatch = `(${idMatch}) or (${exactMatch})`;
+        }
+
+        await this.updateItemsFromFilter(filter, `(${exactMatch}) desc, ${field} asc`);
     }
 
     private combineCurrentItemsWithSelected(oldItems: TOptionsItem[] | undefined, selectedValues: ExtractGenericOptionsSelectedValuesType<TProperty>[], newItems: TOptionsItem[]): TOptionsItem[] {
