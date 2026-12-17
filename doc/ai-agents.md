@@ -2,7 +2,7 @@
 
 RESTworld ships agent skills for developers who build applications **with** RESTworld. They teach an AI coding agent the project layout, the registration calls, the DTO and mapper rules and the Angular client, so it generates code that fits the framework. The skills are listed in the [How-To Cookbook](how-to.md).
 
-## Install as a Copilot plugin (recommended)
+## Install as a plugin (recommended)
 
 The plugin is published in its own small repository, [wertzui/RESTworld-AI-plugin](https://github.com/wertzui/RESTworld-AI-plugin). It is generated from [`plugins/restworld`](../plugins/restworld) in this repository on every change. Use that repository and not the RESTworld source repository: the source repository contains very long file paths, and agents clone the entire repository when you add it, which can fail on Windows.
 
@@ -29,6 +29,17 @@ Open the Plugins view (Extensions view, `@agentPlugins`), find `restworld` and i
 
 VS Code also lists plugins that you installed with the Copilot CLI.
 
+### Claude Code
+
+In a Claude Code session, add the marketplace and install the plugin:
+
+```shell
+/plugin marketplace add wertzui/RESTworld-AI-plugin
+/plugin install restworld@restworld
+```
+
+Update it later with `/plugin marketplace update restworld`.
+
 ### Team-wide setup
 
 To enable the plugin for everyone who works in your repository, including Copilot cloud agent, add it to `.github/copilot/settings.json`:
@@ -42,7 +53,19 @@ To enable the plugin for everyone who works in your repository, including Copilo
 }
 ```
 
-The plugin uses the portable [Agent Plugins 1.0](https://agent-plugins.org/) format, so other compatible clients can load it too.
+For Claude Code, add the same marketplace to `.claude/settings.json` and Claude Code offers the plugin to everyone who trusts the repository folder:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "restworld": { "source": { "source": "github", "repo": "wertzui/RESTworld-AI-plugin" } }
+  },
+  "enabledPlugins": { "restworld@restworld": true }
+}
+```
+
+The plugin ships a `plugin.json` for GitHub Copilot and a `.claude-plugin/plugin.json` for Claude Code, both pointing at the same `skills` folder. It also uses the portable [Agent Plugins 1.0](https://agent-plugins.org/) format, so other compatible clients can load it too.
+
 ## Install the skills manually
 
 If your agent has no plugin support, copy the folders from [`plugins/restworld/skills`](../plugins/restworld/skills) to the place your agent scans for skills, for example:
@@ -57,7 +80,7 @@ Restart the agent session afterwards. Copy all folders together, because the ski
 
 ## Add the instruction file
 
-Copy [`AGENTS.md`](../src/Example/ExampleBlog/AGENTS.md) to the root of your solution. It describes the solution layout and the rules for RESTworld projects and names the skill for each task. Most agents read it automatically, even if they do not support skills.
+Copy [`AGENTS.md`](../src/Example/ExampleBlog/AGENTS.md) to the root of your solution. It describes the solution layout and the rules for RESTworld projects and names the skill for each task. Most agents read it automatically, even if they do not support skills. Claude Code reads `CLAUDE.md` instead, so create a `CLAUDE.md` next to it that contains the single line `@AGENTS.md`.
 
 ## Working with the skills
 

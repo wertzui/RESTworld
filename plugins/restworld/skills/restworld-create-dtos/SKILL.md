@@ -185,7 +185,7 @@ Each element is a single string that may contain newlines for multi-line attribu
 ```powershell
 $entity = "Post"
 $common = "C:\Repos\MyApp\MyApp.Common"
-$scriptsDir = "<path-to-this-skill>\scripts"
+$scriptsDir = "<path-to-this-skill>\scripts"   # the directory this SKILL.md was loaded from, plus \scripts
 
 # 1. Enums first (skip any that already exist)
 & "$scriptsDir\New-Enum.ps1" -EnumName "PostState" -CommonFolder $common `

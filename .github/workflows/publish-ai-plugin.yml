@@ -1,6 +1,6 @@
 name: Publish AI plugin
 
-# Publishes the RESTworld agent plugin to its own small repository, so that
+# Publishes the RESTworld agent plugin (GitHub Copilot and Claude Code manifests) to its own small repository, so that
 # "copilot plugin marketplace add" and VS Code do not have to clone the whole source tree
 # (which contains paths that are too long for a default Windows setup).
 on:
@@ -47,12 +47,16 @@ jobs:
           cp source/plugins/marketplace/README.md target/README.md
           mkdir -p target/.github/plugin
           cp source/plugins/marketplace/marketplace.json target/.github/plugin/marketplace.json
+          mkdir -p target/.claude-plugin
+          cp source/plugins/marketplace/marketplace.json target/.claude-plugin/marketplace.json
 
       - name: Validate the result
         run: |
           set -euo pipefail
           python3 -m json.tool target/plugin.json > /dev/null
           python3 -m json.tool target/.github/plugin/marketplace.json > /dev/null
+          python3 -m json.tool target/.claude-plugin/plugin.json > /dev/null
+          python3 -m json.tool target/.claude-plugin/marketplace.json > /dev/null
           test "$(find target/skills -name SKILL.md | wc -l)" -gt 0
 
       - name: Commit and push

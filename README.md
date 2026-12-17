@@ -112,9 +112,16 @@ copilot plugin marketplace add wertzui/RESTworld-AI-plugin
 copilot plugin install restworld@restworld
 ```
 
+Or in Claude Code:
+
+```shell
+/plugin marketplace add wertzui/RESTworld-AI-plugin
+/plugin install restworld@restworld
+```
+
 Then ask your agent for a task, for example "add a `Product` endpoint". If the agent does not pick a skill, name it: "use the `restworld-add-entity-endpoint` skill".
 
-- The skills live in [`plugins/restworld/skills`](plugins/restworld/skills). You can also copy them into your own repository (for example `.github/skills/`) if your agent has no plugin support.
+- The skills live in [`plugins/restworld/skills`](plugins/restworld/skills). You can also copy them into your own repository (for example `.github/skills/` or `.claude/skills/`) if your agent has no plugin support.
 - Copy [`AGENTS.md`](src/Example/ExampleBlog/AGENTS.md) to the root of your solution so the agent knows the project layout and rules.
 - See [Using RESTworld with AI agents](doc/ai-agents.md) for installation in VS Code (add `wertzui/RESTworld-AI-plugin` to the `chat.plugins.marketplaces` setting), for a team-wide setup and for tips, and the [How-To Cookbook](doc/how-to.md) for the full list of skills.
 
