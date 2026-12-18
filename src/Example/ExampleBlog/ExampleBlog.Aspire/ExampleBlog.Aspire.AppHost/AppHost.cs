@@ -6,6 +6,18 @@ var builder = DistributedApplication.CreateBuilder(args);
 // In this example it is stored in appsettings.json, because it just connects to lodaldb without a password.
 var database = builder.AddConnectionString("BlogDatabase");
 
+// To run against PostgreSQL instead, set "DatabaseProvider" to "PostgreSql" in the appsettings.json of this project.
+// A PostgreSQL instance is then automatically created and started in a docker container.
+// The API is told which provider to use through the environment variable RESTworld__DatabaseProvider.
+var databaseProvider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
+if (databaseProvider == "PostgreSql")
+{
+    // RESTworld uses an ICU collation for case insensitive strings, which needs PostgreSQL 18 or later.
+    database = builder.AddPostgres("ExampleBlog-PostgreSQL")
+        .WithImageTag("18")
+        .AddDatabase("BlogDatabase");
+}
+
 // Instead of using localDb, you can also use a SQL Server instance which is automatically created and started in a docker container.
 //var database = builder.AddSqlServer("ExampleBlog-SQL-Server")
 //    .AddDatabase("BlogDatabase");
@@ -17,6 +29,7 @@ var apiService = builder.AddProject<ExampleBlog>(nameof(ExampleBlog))
     // Add a reference to the database
     // because the database has the name "BlogDatabase", this will inject an environment variable ConnectionStrings__BlogDatabase=Server=localhost;Database=BlogDatabase;Integrated Security=True
     .WithReference(database)
+    .WithEnvironment("RESTworld__DatabaseProvider", databaseProvider)
     // Every RESTworld project exposes three health checks which can be used in Kubernetes.
     // When using builder.AddDbContextFactoryWithDefaults<MyDb>() a health check for the database is automatically added.
     .WithKubernetesHealthProbes()

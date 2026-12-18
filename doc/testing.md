@@ -165,7 +165,7 @@ To test validation through the whole service use `WithValidation(validator)` tog
 
 ## Limits
 
-- EF Core InMemory is not SQL Server: there are no `Timestamp` row versions and no referential integrity checks. SQLite enforces foreign keys and supports transactions, but differs from SQL Server in SQL translation, supported types and concurrency; it does not generate SQL Server `Timestamp` row versions. Test provider-specific behavior against your production database.
+- EF Core InMemory is not SQL Server: there are no `Timestamp` row versions and no referential integrity checks. SQLite enforces foreign keys and supports transactions, but differs from SQL Server in SQL translation, supported types and concurrency; it does not generate SQL Server `Timestamp` row versions (nor the PostgreSQL `xmin` mapping). Test provider-specific behavior against your production database.
 - Controllers, HAL/HAL-Forms output and routing are not part of this package; test those with an ASP.NET Core integration test if needed.
 
 Related: [Pipeline Overview](pipeline-overview.md), [Mapping and Versioning](mapping-and-versioning.md), [Authorization](authorization.md).

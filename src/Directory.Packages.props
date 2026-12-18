@@ -5,6 +5,7 @@
   <ItemGroup>
     <PackageVersion Include="Asp.Versioning.OData.ApiExplorer" Version="10.2.1" />
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
     <PackageVersion Include="AutoFixture" Version="4.18.1" />
     <PackageVersion Include="AutoMapper" Version="14.0.0" />
@@ -17,7 +18,7 @@
     <PackageVersion Include="HAL.AspNetCore.OData" Version="23.1.2" />
     <PackageVersion Include="HAL.Client.Net" Version="12.0.2" />
     <PackageVersion Include="HAL.Common" Version="10.0.2" />
-    <PackageVersion Include="HealthChecks.Kubernetes.Aspire" Version="3.0.0" />
+    <PackageVersion Include="HealthChecks.Kubernetes.Aspire" Version="3.0.1" />
     <PackageVersion Include="HealthChecks.Kubernetes.Aspire.Hosting" Version="3.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.JsonPatch.SystemTextJson" Version="11.0.1" />
@@ -33,18 +34,19 @@
     <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
-    <PackageVersion Include="MockQueryable.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Include="MockQueryable.EntityFrameworkCore" Version="11.0.1" />
     <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
     <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />
-    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.17.0-beta.1" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetryCollector.Aspire.Hosting" Version="1.0.0" />
     <PackageVersion Include="Riok.Mapperly" Version="5.0.0-next.10" />
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="11.0.1" />

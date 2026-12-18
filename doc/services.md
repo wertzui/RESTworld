@@ -413,7 +413,7 @@ public class PhotoService : ServiceBase, IPhotoService
 An `IExceptionTranslator` (`RESTworld.Business.Mapping`) converts an exception into a `ServiceResponse`. `ReadServiceBase` creates the default translators with `ExceptionTranslatorFactory.CreateExceptionTranslators(mapper, contextFactory)`:
 
 - `DbUpdateConcurrencyException` becomes a `409` with a validation error on the concurrency property.
-- A SQL Server foreign key violation becomes a failed response that points to the matching DTO property.
+- A SQL Server or PostgreSQL foreign key violation becomes a failed response that points to the matching DTO property.
 
 If you derive directly from `DbServiceBase`, pass the translators yourself. Combine translators of several mappers with a collection expression: `[.. ExceptionTranslatorFactory.CreateExceptionTranslators(a, contextFactory), .. ExceptionTranslatorFactory.CreateExceptionTranslators(b, contextFactory)]`.
 

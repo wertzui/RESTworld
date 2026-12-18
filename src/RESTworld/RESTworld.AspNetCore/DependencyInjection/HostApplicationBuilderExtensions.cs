@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Hosting;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 using RESTworld.Business.Authorization.Abstractions;
 using RESTworld.Business.Services.Abstractions;
+using RESTworld.EntityFrameworkCore;
 using RESTworld.EntityFrameworkCore.Models;
 using System;
 
@@ -76,23 +78,26 @@ public static class HostApplicationBuilderExtensions
     /// <summary>
     /// Adds a pooled <see cref="IDbContextFactory{TContext}"/> to the service collection. The
     /// connection string comes from the configuration section "ConnectionStrings" with the name
-    /// of the context type.
+    /// of the context type. The database provider is selected with the configuration value
+    /// "RESTworld:DatabaseProvider" (<see cref="DatabaseProvider.SqlServer"/> or <see cref="DatabaseProvider.PostgreSql"/>, defaults to SQL Server).
     /// </summary>
     /// <typeparam name="TContext">The type of the <see cref="DbContext"/>.</typeparam>
     /// <param name="builder">The host application builder.</param>
-    /// <param name="optionsAction">An optional custom configuration. Is none is supplied, these are applied by default: <see cref="SqlServerDbContextOptionsExtensions.UseSqlServer(DbContextOptionsBuilder, Action{SqlServerDbContextOptionsBuilder}?)"/>, <see cref="DbContextOptionsBuilder.EnableDetailedErrors(bool)"/>, <see cref="DbContextOptionsBuilder.EnableServiceProviderCaching(bool)"/></param>
-    /// <param name="sqlServerOptionsAction">An optional custom configuration for the SQL server connection. If none is supplied, <see cref="SqlServerDbContextOptionsBuilder.EnableRetryOnFailure()"/> is added as default. If an <paramref name="optionsAction"/> is provided, that this is not called by default.</param>
+    /// <param name="optionsAction">An optional custom configuration. Is none is supplied, these are applied by default: <see cref="SqlServerDbContextOptionsExtensions.UseSqlServer(DbContextOptionsBuilder, Action{SqlServerDbContextOptionsBuilder}?)"/> or <see cref="NpgsqlDbContextOptionsBuilderExtensions.UseNpgsql(DbContextOptionsBuilder, Action{NpgsqlDbContextOptionsBuilder}?)"/> depending on the configured provider, <see cref="DbContextOptionsBuilder.EnableDetailedErrors(bool)"/>, <see cref="DbContextOptionsBuilder.EnableServiceProviderCaching(bool)"/></param>
+    /// <param name="sqlServerOptionsAction">An optional custom configuration for the SQL server connection. If none is supplied, <see cref="SqlServerDbContextOptionsBuilder.EnableRetryOnFailure()"/> is added as default. If an <paramref name="optionsAction"/> is provided, that this is not called by default. Only used when the provider is <see cref="DatabaseProvider.SqlServer"/>.</param>
+    /// <param name="npgsqlOptionsAction">An optional custom configuration for the PostgreSQL connection (for example to set the migrations assembly). If none is supplied, <see cref="NpgsqlDbContextOptionsBuilder.EnableRetryOnFailure()"/> is added as default. If an <paramref name="optionsAction"/> is provided, that this is not called by default. Only used when the provider is <see cref="DatabaseProvider.PostgreSql"/>.</param>
     /// <returns>A reference to this instance after the operation has completed.</returns>
     public static IHostApplicationBuilder AddDbContextFactoryWithDefaults<TContext>(
         this IHostApplicationBuilder builder,
         Action<DbContextOptionsBuilder>? optionsAction = null,
-        Action<SqlServerDbContextOptionsBuilder>? sqlServerOptionsAction = null)
+        Action<SqlServerDbContextOptionsBuilder>? sqlServerOptionsAction = null,
+        Action<NpgsqlDbContextOptionsBuilder>? npgsqlOptionsAction = null)
                 where TContext : DbContext
     {
         ArgumentNullException.ThrowIfNull(builder);
 
 #pragma warning disable CS0618 // Type or member is obsolete
-        builder.Services.AddDbContextFactoryWithDefaults<TContext>(builder.Configuration, optionsAction, sqlServerOptionsAction);
+        builder.Services.AddDbContextFactoryWithDefaults<TContext>(builder.Configuration, optionsAction, sqlServerOptionsAction, npgsqlOptionsAction);
 #pragma warning restore CS0618 // Type or member is obsolete
 
         return builder;

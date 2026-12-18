@@ -6,6 +6,7 @@ using ExampleBlog.Business.Validation;
 using ExampleBlog.Common.Dtos;
 using ExampleBlog.Data;
 using ExampleBlog.Data.Models;
+using ExampleBlog.Data.PostgreSql;
 using ExampleBlog.HalFormsCustomizations;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,9 @@ var services = builder.Services;
 services.AddAutoMapper(AutoMapperConfiguration.ConfigureAutomapper);
 
 // Add the database to the services and create an OData context out of it which can be used for querying..
-rwBuilder.AddDbContextFactoryWithDefaults<BlogDatabase>();
+// The database provider (SqlServer or PostgreSql) is selected with "RESTworld:DatabaseProvider" in the configuration, so switching only needs a different setting and connection string.
+// Migrations are specific to a provider, so the PostgreSQL migrations live in their own assembly.
+rwBuilder.AddDbContextFactoryWithDefaults<BlogDatabase>(npgsqlOptionsAction: options => options.EnableRetryOnFailure().MigrationsAssembly(BlogPostgreSqlContextFactory.MigrationsAssembly));
 rwBuilder.MigrateDatabaseDuringStartup<BlogDatabase>();
 
 // Add a simple pipeline.

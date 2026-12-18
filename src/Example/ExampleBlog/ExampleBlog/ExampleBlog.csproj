@@ -15,6 +15,7 @@
         <ProjectReference Include="..\..\..\RESTworld\RESTworld.AspNetCore.AutoMapper\RESTworld.AspNetCore.AutoMapper.csproj" />
         <ProjectReference Include="..\..\..\RESTworld\RESTworld.AspNetCore\RESTworld.AspNetCore.csproj" />
         <ProjectReference Include="..\ExampleBlog.Business\ExampleBlog.Business.csproj" />
+        <ProjectReference Include="..\ExampleBlog.Data.PostgreSql\ExampleBlog.Data.PostgreSql.csproj" />
     </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using RESTworld.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Threading;
@@ -16,7 +17,6 @@ namespace RESTworld.AspNetCore.HostedServices;
 public class DatabaseMigrationHostedService<TDbContext> : BackgroundService
     where TDbContext : DbContext
 {
-    private const int MIGRATION_TIMEOUT = int.MaxValue;
     private readonly IDbContextFactory<TDbContext> _factory;
     private readonly ILogger<DatabaseMigrationHostedService<TDbContext>> _logger;
 
@@ -42,11 +42,12 @@ public class DatabaseMigrationHostedService<TDbContext> : BackgroundService
             _logger.LogInformation($"Starting migration of {contextName}.");
             await using var context = _factory.CreateDbContext();
             int? timeout = default;
+            var migrationTimeout = context.Database.GetMigrationCommandTimeout();
 
             try
             {
                 timeout = context.Database.GetCommandTimeout();
-                context.Database.SetCommandTimeout(MIGRATION_TIMEOUT);
+                context.Database.SetCommandTimeout(migrationTimeout);
 
                 var pendingMigrations = await context.Database.GetPendingMigrationsAsync(stoppingToken);
                 if (!pendingMigrations.Any())
@@ -60,7 +61,7 @@ public class DatabaseMigrationHostedService<TDbContext> : BackgroundService
             }
             finally
             {
-                if (timeout != MIGRATION_TIMEOUT)
+                if (timeout != migrationTimeout)
                     context.Database.SetCommandTimeout(timeout);
             }
             _logger.LogInformation($"Finished migration of {contextName}.");

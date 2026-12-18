@@ -75,7 +75,8 @@ Every request travels the same ten stages: routing, controller selection (with m
 - **Hypermedia by default:** HAL, HAL-FORMS, curies, paging links and templated links.
 - **OData that stays in the database:** a two-stage `TQueryDto` mapping lets filters and sorts run as SQL ([DTO types](doc/dto-types.md)).
 - **Mapperly mapping**, resource-based **authorization**, **validation** and media-type **API versioning** baked into the request flow.
-- **Optimistic concurrency** (rowversion, `If-Match`, `409`), **history** via temporal tables, **JSON Patch** batches, **CSV** output via `Accept: text/csv`, **caching** ([API extras](doc/api-extras.md)).
+- **SQL Server and PostgreSQL** with the same entities and DTOs; switch with `RESTworld:DatabaseProvider` ([Entities and Database](doc/entities-and-database.md#switching-between-sql-server-and-postgresql)).
+- **Optimistic concurrency** (rowversion / `xmin`, `If-Match`, `409`), **history** via temporal tables, **JSON Patch** batches, **CSV** output via `Accept: text/csv`, **caching** ([API extras](doc/api-extras.md)).
 - **Operations:** OpenTelemetry, health endpoints for startup/live/ready, Swagger per version, optional MCP server and Aspire integration.
 - **Angular client** (`@wertzui/ngx-restworld-client`) on PrimeNG with Signal Forms components (the Reactive Forms components are legacy but still supported), and a typed **.NET client** (`RESTworld.Client.Net`). Both discover your APIs through `appsettings.json` and start at each API's home endpoint.
 - An [AI agent plugin](#ai-agent-plugin) with skills that help your coding agent build on RESTworld.

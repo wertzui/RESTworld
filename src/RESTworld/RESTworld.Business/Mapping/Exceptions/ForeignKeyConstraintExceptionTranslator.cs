@@ -1,9 +1,11 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using RESTworld.Business.Models;
 using RESTworld.Business.Validation;
 using System;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Net;
@@ -28,7 +30,8 @@ namespace RESTworld.Business.Mapping;
 public partial class ForeignKeyConstraintExceptionTranslator<TContext, TEntity, TGetFullDto> : ExceptionTranslator<TEntity, TGetFullDto>
     where TContext : DbContext
 {
-    [GeneratedRegex("FOREIGN KEY constraint \"(?<ForeignKeyName>(FK_(?<ForeignTable>\\w+)_(?<PrimaryTable>\\w+)_(?<ForeignKeyProperty>\\w+))|[^\"]+)\"")]
+    // SQL Server: "FOREIGN KEY constraint", PostgreSQL: "foreign key constraint"
+    [GeneratedRegex("foreign key constraint \"(?<ForeignKeyName>(FK_(?<ForeignTable>\\w+)_(?<PrimaryTable>\\w+)_(?<ForeignKeyProperty>\\w+))|[^\"]+)\"", RegexOptions.IgnoreCase)]
     private static partial Regex ForeignKeyRegex { get; }
 
     private readonly IMappingMemberNameProvider<TEntity, TGetFullDto> _memberNameProvider;
@@ -49,8 +52,8 @@ public partial class ForeignKeyConstraintExceptionTranslator<TContext, TEntity, 
     /// <inheritdoc/>
     public override bool TryTranslate(Exception exception, [NotNullWhen(true)] out ServiceResponse<TGetFullDto>? response)
     {
-        // We only handle Foreign Key constraint violations, which are DbUpdateExceptions with an inner SqlException with number 547.
-        if (exception is not DbUpdateException updateException || updateException.InnerException is not SqlException sqlException || sqlException.Number != 547)
+        // We only handle Foreign Key constraint violations, which are DbUpdateExceptions with an inner SqlException with number 547 (SQL Server) or PostgresException with SQL state 23503 (PostgreSQL).
+        if (exception is not DbUpdateException updateException || updateException.InnerException is not DbException sqlException || !IsForeignKeyViolation(sqlException))
         {
             response = null;
             return false;
@@ -107,6 +110,9 @@ public partial class ForeignKeyConstraintExceptionTranslator<TContext, TEntity, 
         response = ServiceResponse.FromException<TGetFullDto>(HttpStatusCode.Conflict, sqlException);
         return true;
     }
+
+    private static bool IsForeignKeyViolation(DbException exception)
+        => exception is SqlException { Number: 547 } or PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation };
 
     private static string? FindForeignKeyProperty(Type dtoType, PropertyInfo[] returnTypeProperties, PropertyInfo property)
     {

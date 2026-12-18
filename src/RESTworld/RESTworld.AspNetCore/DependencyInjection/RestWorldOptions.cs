@@ -19,6 +19,13 @@ public class RestWorldOptions
     public string? Curie { get; set; }
 
     /// <summary>
+    /// Gets or sets the database provider which is used by <c>AddDbContextFactoryWithDefaults</c>.
+    /// Switching between the providers only requires changing this value and the connection string
+    /// (and having migrations for the chosen provider).
+    /// </summary>
+    public EntityFrameworkCore.DatabaseProvider DatabaseProvider { get; set; }
+
+    /// <summary>
     /// Disables all <see cref="Business.Authorization.Abstractions.ICrudAuthorizationHandler{TEntity, TCreateDto, TQueryDto, TGetListDto, TGetFullDto, TUpdateDto}"/>s so they wont be called.
     /// You can use this in test setups where you want to disable the authorization for debugging purposes.
     /// You should never set this in a production environment!

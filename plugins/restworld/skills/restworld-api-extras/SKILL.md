@@ -61,7 +61,7 @@ Defaults are 10 s each (`CachingOptions`, a `Dictionary<string, TimeSpan>`). In 
 - `ChangeTrackingEntityBase` also fills `CreatedAt/By` and `LastChangedAt/By` on save (the user comes from `IUserAccessor`).
 
 ## History — needs `[HasHistory]` and a temporal table
-Mark the `TGetFullDto`: `[HasHistory] public class PostGetFullDto : ChangeTrackingDtoBase`. Make the table temporal (SQL Server system-versioned): `modelBuilder.Entity<Post>(e => e.ToTable(b => b.IsTemporal()))` (as in `BlogDatabase`).
+Mark the `TGetFullDto`: `[HasHistory] public class PostGetFullDto : ChangeTrackingDtoBase`. Make the table temporal (SQL Server system-versioned, not available on PostgreSQL): `modelBuilder.Entity<Post>(e => e.ToTable(b => b.IsTemporal()))` (as in `BlogDatabase`).
 `GET /{resource}/history` supports the usual OData options plus `$at`, or `$from` with `$to` or `$toInclusive` (not both `$to` and `$toInclusive`; `$at` excludes the others). Without the attribute the endpoint answers 404 *"This resource does not have a history."* Resources of such DTOs get a `history` link.
 
 ## Images and file uploads — DTO attributes

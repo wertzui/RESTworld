@@ -63,11 +63,12 @@ The default for each is 10 seconds. In custom controllers use `ICacheHelper`, e.
 ## Concurrency and timestamps (automatic)
 
 - Entities derived from `ConcurrentEntityBase` or `ChangeTrackingEntityBase` have a `[Timestamp] byte[]? Timestamp`; update DTOs derive from `ConcurrentDtoBase`. When you save through `DbContextBase`, the timestamp sent by the client is compared with the database.
+- On PostgreSQL the `byte[]` timestamp is mapped onto the `xmin` system column automatically ([details](entities-and-database.md#postgresql)).
 - A mismatch yields **409 Conflict** ("Concurrency validation failed. Please reload the resource."). Foreign-key violations also yield 409.
 - `DELETE /{resource}/{id}` requires the timestamp, either in the `If-Match` header (preferred) or as `?timestamp=` (base64url). The `delete` link of a resource already contains it.
 - `ChangeTrackingEntityBase` also fills `CreatedAt`, `CreatedBy`, `LastChangedAt` and `LastChangedBy` when saving with the current user.
 
-## History (needs `[HasHistory]` and a temporal table)
+## History (needs `[HasHistory]` and a temporal table, SQL Server only)
 
 ```csharp
 [HasHistory]

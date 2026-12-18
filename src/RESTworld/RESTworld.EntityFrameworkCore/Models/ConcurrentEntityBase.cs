@@ -9,6 +9,7 @@ public class ConcurrentEntityBase : EntityBase
 {
     /// <summary>
     /// Gets or sets the timestamp which is used for concurrency detection.
+    /// On SQL Server this is a <c>rowversion</c> column. On PostgreSQL it stays a <c>byte[]</c>, but is mapped onto the <c>xmin</c> system column (see <see cref="NpgsqlConventions"/>).
     /// Set it to the value that you received from your DTO during a POST, PUT or DELETE request (This is automatically done when you are using the default REST pipeline).
     /// </summary>
     /// <value>

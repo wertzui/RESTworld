@@ -9,6 +9,7 @@ RESTworld settings live under the `RESTworld` section in `appsettings.json`. Con
   "MaxNumberForListEndpoint": 10,
   "Curie": "MyEx",
   "CalculateTotalCountForListEndpoint": true,
+  "DatabaseProvider": "SqlServer",
   "DisableAuthorization": false,
   "Versioning": {
     "AllowQueryParameterVersioning": false,
@@ -23,6 +24,7 @@ RESTworld settings live under the `RESTworld` section in `appsettings.json`. Con
 - `MaxNumberForListEndpoint` – caps the number of items returned by list endpoints.
 - `Curie` – prefix used for link relations in HAL responses.
 - `CalculateTotalCountForListEndpoint` – compute total counts eagerly so clients can parallelize pagination.
+- `DatabaseProvider` – `SqlServer` (default) or `PostgreSql`; used by `AddDbContextFactoryWithDefaults` (see [Entities and Database](entities-and-database.md#switching-between-sql-server-and-postgresql)).
 - `DisableAuthorization` – toggle for development scenarios (see [Authorization](authorization.md)).
 - `Versioning` – controls how RESTworld infers versions from media types or query parameters. `DefaultVersion` accepts either a concrete version (e.g., `"1.0"`) or `*`.
 

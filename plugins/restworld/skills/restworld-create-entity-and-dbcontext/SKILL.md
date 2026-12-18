@@ -20,7 +20,7 @@ Next steps after the entity exists: [restworld-create-dtos](../restworld-create-
    | Base class | Adds | Use for |
    |---|---|---|
    | `EntityBase` | `long Id` | Read-only pipelines (`AddReadPipeline...` accepts `EntityBase`) |
-   | `ConcurrentEntityBase` | `Id` + `byte[]? Timestamp` (`[Timestamp]`, SQL `rowversion`) | CRUD pipelines require at least this |
+   | `ConcurrentEntityBase` | `Id` + `byte[]? Timestamp` (`[Timestamp]`, SQL Server `rowversion`, mapped onto `xmin` on PostgreSQL) | CRUD pipelines require at least this |
    | `ChangeTrackingEntityBase` | `Timestamp` + `CreatedAt`, `CreatedBy`, `LastChangedAt`, `LastChangedBy` | **Default choice** for CRUD entities |
 
    They inherit in that order (`ChangeTrackingEntityBase : ConcurrentEntityBase : EntityBase`). CRUD pipelines have the constraint `TEntity : ConcurrentEntityBase`.
@@ -98,15 +98,16 @@ public class BlogContextFactory : IDesignTimeDbContextFactory<BlogDatabase>
     }
 }
 ```
-Shorter alternative: `public class BlogContextFactory : SqlServerDesignTimeDbContextFactory<BlogDatabase> { }` (RESTworld base class in `RESTworld.EntityFrameworkCore`; creates the context via `Activator.CreateInstance(typeof(TDbContext), options)`).
+Shorter alternative: `public class BlogContextFactory : SqlServerDesignTimeDbContextFactory<BlogDatabase> { }` (`NpgsqlDesignTimeDbContextFactory<T>` for PostgreSQL) (RESTworld base class in `RESTworld.EntityFrameworkCore`; creates the context via `Activator.CreateInstance(typeof(TDbContext), options)`).
 
 ### 6. Register in `Program.cs`
 ```csharp
 rwBuilder.AddDbContextFactoryWithDefaults<BlogDatabase>();   // pooled IDbContextFactory + health checks
 rwBuilder.MigrateDatabaseDuringStartup<BlogDatabase>();      // optional, applies pending migrations in the background
 ```
-- Both are `IHostApplicationBuilder` extensions (namespace `Microsoft.Extensions.DependencyInjection`). Optional parameters of the first: `Action<DbContextOptionsBuilder>? optionsAction`, `Action<SqlServerDbContextOptionsBuilder>? sqlServerOptionsAction`.
-- Defaults: SQL Server with `EnableRetryOnFailure()`, `EnableDetailedErrors()`, `EnableSensitiveDataLogging()`. If you pass `optionsAction`, **none of these defaults (including `UseSqlServer`) are applied**; call `UseSqlServer(...)` yourself.
+- Both are `IHostApplicationBuilder` extensions (namespace `Microsoft.Extensions.DependencyInjection`). Optional parameters of the first: `Action<DbContextOptionsBuilder>? optionsAction`, `Action<SqlServerDbContextOptionsBuilder>? sqlServerOptionsAction`, `Action<NpgsqlDbContextOptionsBuilder>? npgsqlOptionsAction`.
+- Provider: `RESTworld:DatabaseProvider` = `SqlServer` (default) or `PostgreSql`. Switching needs only that setting, the connection string and migrations created for the provider (one migrations assembly per provider, set via `npgsqlOptionsAction: o => o.MigrationsAssembly("...")`). `DbContextBase` applies `NpgsqlConventions` (Timestamp -> `xmin`, `DateTimeOffset` -> UTC, strings -> case and accent insensitive ICU collation `restworld_ci_ai` like SQL Server, needs PostgreSQL 18+; opt out with `CaseInsensitiveStringsOnNpgsql => false`) automatically. Guard SQL Server only configuration such as `IsTemporal()` with `Database.IsSqlServer()`; there is no history on PostgreSQL.
+- Defaults: the selected provider with `EnableRetryOnFailure()`, `EnableDetailedErrors()`, `EnableSensitiveDataLogging()`. If you pass `optionsAction`, **none of these defaults (including `UseSqlServer`) are applied**; call `UseSqlServer(...)`/`UseNpgsql(...)` yourself.
 - Connection string in `appsettings.json`: `"ConnectionStrings": { "BlogDatabase": "Server=(localdb)\\mssqllocaldb;Database=BlogDatabase;integrated security=true;" }`.
 - Health checks `<Context>Migration` (tag `startup`) and `<Context>Connection` (tag `ready`) are added automatically.
 

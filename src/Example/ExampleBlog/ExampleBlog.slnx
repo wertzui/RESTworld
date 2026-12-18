@@ -19,5 +19,6 @@
   <Project Path="ExampleBlog.Client/ExampleBlog.Client.csproj" />
   <Project Path="ExampleBlog.Common/ExampleBlog.Common.csproj" />
   <Project Path="ExampleBlog.Data/ExampleBlog.Data.csproj" />
+  <Project Path="ExampleBlog.Data.PostgreSql/ExampleBlog.Data.PostgreSql.csproj" />
   <Project Path="ExampleBlog/ExampleBlog.csproj" />
 </Solution>

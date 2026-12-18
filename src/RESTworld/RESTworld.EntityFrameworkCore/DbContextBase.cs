@@ -10,6 +10,7 @@ namespace RESTworld.EntityFrameworkCore;
 /// A base class for all your DbCOntext classes.
 /// It automatically adds timestamp concurrency detection for all <see cref="ConcurrentEntityBase"/> entities and
 /// Automatically modifies the LastChangedAt and LastChangedBy properties of <see cref="ChangeTrackingEntityBase"/> entities.
+/// When used with PostgreSQL, it applies the <see cref="NpgsqlConventions"/>, so the same entities work on SQL Server and PostgreSQL.
 /// It also removes the timeout during migrations so long running migrations won't fail.
 /// </summary>
 /// <seealso cref="Microsoft.EntityFrameworkCore.DbContext" />
@@ -33,7 +34,7 @@ public class DbContextBase : DbContext
     {
         // Temporarily increase command timeout to prevent timeouts during migration.
         var oldTimeout = Database.GetCommandTimeout();
-        Database.SetCommandTimeout(int.MaxValue);
+        Database.SetCommandTimeout(Database.GetMigrationCommandTimeout());
 
         Database.Migrate();
 
@@ -100,6 +101,29 @@ public class DbContextBase : DbContext
     {
         AddChangedFields(currentUser);
         return SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether string properties are given a case and accent insensitive ICU collation when using PostgreSQL,
+    /// so string comparisons (and OData filters) behave like they do on SQL Server. This needs PostgreSQL 18 or later, because older versions
+    /// cannot use <c>LIKE</c> (which is used for <c>contains</c>, <c>startswith</c> and <c>endswith</c>) with such a collation.
+    /// Override and return <c>false</c> to keep the case sensitive default of PostgreSQL.
+    /// Changing this changes the model, so it requires a new migration.
+    /// </summary>
+    protected virtual bool CaseInsensitiveStringsOnNpgsql => true;
+
+    /// <inheritdoc/>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        if (Database.IsNpgsql())
+        {
+            configurationBuilder.Conventions.Add(_ => new NpgsqlConventions(CaseInsensitiveStringsOnNpgsql));
+
+            if (CaseInsensitiveStringsOnNpgsql)
+                configurationBuilder.Properties<string>().UseCollation(NpgsqlConventions.CaseInsensitiveCollation);
+        }
     }
 
     /// <inheritdoc/>

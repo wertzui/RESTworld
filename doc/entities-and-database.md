@@ -1,6 +1,6 @@
 # Entities and Database
 
-RESTworld stores data with Entity Framework Core on SQL Server. Your entities derive from small base classes that provide an identifier, optimistic concurrency and audit columns, and your `DbContext` derives from `DbContextBase` so RESTworld can apply concurrency detection and fill the audit columns automatically.
+RESTworld stores data with Entity Framework Core on SQL Server or PostgreSQL ([switching between them](#switching-between-sql-server-and-postgresql) only needs configuration). Your entities derive from small base classes that provide an identifier, optimistic concurrency and audit columns, and your `DbContext` derives from `DbContextBase` so RESTworld can apply concurrency detection and fill the audit columns automatically.
 
 > Entities and the `DbContext` live in the `MyApi.Data` project of the [recommended solution layout](getting-started.md#recommended-solution-structure). Entities are exposed to clients through DTOs — see [DTO Types and Roles](dto-types.md) and [Mapping and Versioning](mapping-and-versioning.md).
 
@@ -43,7 +43,7 @@ Relations are modelled in the usual EF Core way: a scalar foreign key (`long Aut
 
 ## Concurrency detection
 
-`Timestamp` is mapped to a SQL Server `rowversion` column (`[Timestamp]`). The DTOs returned to clients contain the current value, and clients send it back on update and delete. `DbContextBase` replaces the original value of the tracked `Timestamp` with the one received from the client before saving (`TimestampConcurrencyDetection`), so EF Core detects a concurrent change and RESTworld answers with **HTTP 409 Conflict**. Foreign key violations are also translated to 409 responses with a descriptive message.
+`Timestamp` is a `byte[]` marked with `[Timestamp]`. On SQL Server it is mapped to a `rowversion` column; on PostgreSQL RESTworld maps it onto the `xmin` system column (see [PostgreSQL](#postgresql)), so the entities and DTOs are identical for both databases. The DTOs returned to clients contain the current value, and clients send it back on update and delete. `DbContextBase` replaces the original value of the tracked `Timestamp` with the one received from the client before saving (`TimestampConcurrencyDetection`), so EF Core detects a concurrent change and RESTworld answers with **HTTP 409 Conflict**. Foreign key violations are also translated to 409 responses with a descriptive message.
 
 You do not have to implement anything for this. Just never map the `Timestamp` from a DTO to the entity yourself — the mapper ignores it (see [Mapping and Versioning](mapping-and-versioning.md)).
 
@@ -95,10 +95,11 @@ rwBuilder.MigrateDatabaseDuringStartup<BlogDatabase>();
 `AddDbContextFactoryWithDefaults<TContext>()` registers a pooled `IDbContextFactory<TContext>`:
 
 - The connection string is read from `ConnectionStrings:<name of the context class>` — for `BlogDatabase` this is `ConnectionStrings:BlogDatabase`.
-- Without custom options it uses SQL Server with `EnableRetryOnFailure()`, `EnableDetailedErrors()` and `EnableSensitiveDataLogging()`.
-- You can pass `Action<DbContextOptionsBuilder> optionsAction` and/or `Action<SqlServerDbContextOptionsBuilder> sqlServerOptionsAction`. If you provide `optionsAction`, **none** of the defaults are applied, including `UseSqlServer`, so you have to configure the provider yourself.
+- The provider is selected with `RESTworld:DatabaseProvider` (`SqlServer` or `PostgreSql`, default `SqlServer`).
+- Without custom options it uses the selected provider (`UseSqlServer` or `UseNpgsql`) with `EnableRetryOnFailure()`, `EnableDetailedErrors()` and `EnableSensitiveDataLogging()`.
+- You can pass `Action<DbContextOptionsBuilder> optionsAction`, `Action<SqlServerDbContextOptionsBuilder> sqlServerOptionsAction` and/or `Action<NpgsqlDbContextOptionsBuilder> npgsqlOptionsAction`. If you provide `optionsAction`, **none** of the defaults are applied, including `UseSqlServer`/`UseNpgsql`, so you have to configure the provider yourself (including the `DbContextBase` PostgreSQL behavior, which is applied automatically as soon as the Npgsql provider is used).
 - It adds the [database health checks](#health-checks) described below.
-- It enables temporal queries to be joined with non-temporal entities.
+- On SQL Server it enables temporal queries to be joined with non-temporal entities.
 
 `MigrateDatabaseDuringStartup<TContext>()` adds a hosted service that applies pending migrations in the background. The application can already answer requests that do not need the database while the migration runs; the `startup` health check reports unhealthy until all migrations are applied. A failing migration is logged as critical. When you deploy migrations differently (for example with a migration bundle), leave this call out.
 
@@ -136,6 +137,8 @@ public class BlogContextFactory : IDesignTimeDbContextFactory<BlogDatabase>
 
 RESTworld also ships a generic implementation, so you can write `public class BlogContextFactory : SqlServerDesignTimeDbContextFactory<BlogDatabase> { }` (`RESTworld.EntityFrameworkCore`). The context needs a public constructor with a single `DbContextOptions<TContext>` parameter for this to work.
 
+For PostgreSQL use `NpgsqlDesignTimeDbContextFactory<BlogDatabase>` instead (override `ConfigureNpgsql` to set options such as the migrations assembly).
+
 The `.Data` project needs a reference to `Microsoft.EntityFrameworkCore.Design`. Install the tool once and create migrations from the solution folder:
 
 ```powershell
@@ -165,9 +168,46 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 
 ExampleBlog wraps this in a small internal extension method (`AddDefaults()` in `DefaultDataExtensions`) that fills the audit columns for any `ChangeTrackingEntityBase`.
 
+## Switching between SQL Server and PostgreSQL
+
+The entities, DTOs, mappers, services and `DbContext` are the same for both databases. To switch:
+
+1. Set the provider and connection string:
+
+   ```json
+   {
+     "ConnectionStrings": { "BlogDatabase": "Host=localhost;Database=BlogDatabase;Username=postgres;Password=..." },
+     "RESTworld": { "DatabaseProvider": "PostgreSql" }
+   }
+   ```
+
+   Environment variables work too (`RESTworld__DatabaseProvider=PostgreSql`).
+2. Use migrations that were created for that provider. Migrations contain provider specific SQL and annotations and cannot be shared. Keep one migrations assembly per provider (the `ExampleBlog.Data.PostgreSql` project is an example with its own `NpgsqlDesignTimeDbContextFactory`) and point the provider to it:
+
+   ```csharp
+   rwBuilder.AddDbContextFactoryWithDefaults<BlogDatabase>(
+       npgsqlOptionsAction: options => options.EnableRetryOnFailure().MigrationsAssembly("ExampleBlog.Data.PostgreSql"));
+   ```
+
+   Create the migrations once per provider, for example `dotnet ef migrations add Initial --project src\MyApi.Data.PostgreSql --startup-project src\MyApi.Data.PostgreSql`.
+3. Guard SQL Server only configuration such as temporal tables with `if (Database.IsSqlServer())` in `OnModelCreating`.
+
+### PostgreSQL
+
+When the Npgsql provider is used, `DbContextBase` applies the `NpgsqlConventions` to the model:
+
+- Every `[Timestamp] byte[]` (this includes `ConcurrentEntityBase.Timestamp`) keeps its `byte[]` type but is mapped onto the `xmin` system column with a value converter (`xmin` is a 32 bit transaction id, so the value has 4 bytes). No column is created by migrations. The concurrency detection works as on SQL Server. Timestamps from a different database (not 4 bytes) never match and therefore result in a 409.
+- `DateTimeOffset` values are converted to UTC, because PostgreSQL (`timestamp with time zone`) rejects other offsets.
+- `string` properties get a case and accent insensitive ICU collation (`restworld_ci_ai`, locale `und-u-ks-level1`, non-deterministic), because SQL Server compares strings case insensitively by default and PostgreSQL does not. This keeps equality, `contains`, `startswith`, `endswith`, ordering and unique indexes (and therefore OData `$filter`s) working the same on both databases. The migration creates the collation and sets it on every string column. **This requires PostgreSQL 18 or later and an ICU enabled build**: older versions cannot use `LIKE` (which is what `contains`, `startswith` and `endswith` become) with a non-deterministic collation. Be aware that level 1 also ignores accents (`a` equals `ä`), while SQL Server's default collation is accent sensitive. To keep the case sensitive PostgreSQL default (for example on PostgreSQL 17 or older), override `protected override bool CaseInsensitiveStringsOnNpgsql => false;` in your `DbContext`; this changes the model and needs a new migration.
+
+Differences to be aware of:
+
+- PostgreSQL has no temporal tables, so the `history` endpoint (`[HasHistory]`) and the `Temporal...` extension methods only work on SQL Server.
+- Foreign key violations are translated into 409 responses for both databases.
+
 ## Temporal tables and history
 
-SQL Server temporal tables keep the previous versions of every row. To use them:
+SQL Server temporal tables keep the previous versions of every row (not available on PostgreSQL). To use them:
 
 1. Mark the table as temporal in `OnModelCreating` and create a migration:
 
