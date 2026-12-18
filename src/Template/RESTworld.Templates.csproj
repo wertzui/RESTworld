@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Packs the "dotnet new" template in the content folder as a NuGet package (dotnet pack). It contains no code. -->
+    <PropertyGroup>
+        <PackageType>Template</PackageType>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+        <TargetFramework>net11.0</TargetFramework>
+        <PackageId>RESTworld.Templates</PackageId>
+        <VersionPrefix>1.0.0</VersionPrefix>
+        <Title>RESTworld Templates</Title>
+        <Description>Templates for dotnet new and Visual Studio to create a RESTworld solution (API, Angular frontend, Aspire AppHost, tests).</Description>
+        <Authors>wertzui</Authors>
+        <PackageTags>dotnet-new;templates;restworld;hal;odata;rest;angular;aspire</PackageTags>
+        <PackageLicenseExpression>Unlicense</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/wertzui/RESTworld</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/wertzui/RESTworld</RepositoryUrl>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>RESTworld-256.png</PackageIcon>
+        <IncludeContentInPack>true</IncludeContentInPack>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <ContentTargetFolders>content</ContentTargetFolders>
+        <EnableDefaultItems>false</EnableDefaultItems>
+        <NoWarn>$(NoWarn);NU5128</NoWarn>
+        <NoDefaultExcludes>true</NoDefaultExcludes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Content Include="content\**\*" Exclude="content\**\bin\**;content\**\obj\**;content\**\node_modules\**;content\**\.angular\**;content\**\dist\**" />
+        <Compile Remove="**\*" />
+        <None Include="README.md" Pack="true" PackagePath="/" />
+        <None Include="../../logo/RESTworld-256.png" Pack="true" Visible="false" PackagePath="" />
+    </ItemGroup>
+
+</Project>

@@ -14,4 +14,5 @@
   <Project Path="RESTworld.Testing.AutoMapper/RESTworld.Testing.AutoMapper.csproj" Id="fc27b089-5489-4d97-9e6e-ca1fdb0ab7ec" />
   <Project Path="RESTworld.Testing/RESTworld.Testing.csproj" />
   <Project Path="RESTworld.Tests/RESTworld.Tests.csproj" />
+  <Project Path="../Template/RESTworld.Templates.csproj" />
 </Solution>

@@ -1,0 +1,155 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "wertzui",
+  "classifications": [ "Web", "API", "RESTworld", "Angular", "Aspire", "HAL" ],
+  "identity": "RESTworld.Template.Solution",
+  "groupIdentity": "RESTworld.Template",
+  "name": "RESTworld Solution",
+  "shortName": "restworld",
+  "description": "A RESTworld solution (API, business, data, common, tests) with a complete TodoItem example, optionally with an Angular frontend and an Aspire AppHost.",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sourceName": "MyRestWorldApp",
+  "preferNameDirectory": true,
+  "defaultName": "MyRestWorldApp",
+  "primaryOutputs": [
+    { "path": "MyRestWorldApp.slnx" }
+  ],
+  "forms": {
+    "lower": { "identifier": "lowerCase" },
+    "safe": { "identifier": "safe_name" }
+  },
+  "symbols": {
+    "Frontend": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "displayName": "Include the Angular _frontend",
+      "description": "Adds an ASP.NET Core host for the SPA and an Angular application which uses @wertzui/ngx-restworld-client."
+    },
+    "Aspire": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "displayName": "Include an _Aspire AppHost",
+      "description": "Adds an Aspire AppHost which starts the database, the API and (if selected) the frontend."
+    },
+    "Database": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "SqlServer",
+      "displayName": "_Database",
+      "description": "The database provider. This selects the EF Core migrations, the connection string and the database resource in the AppHost.",
+      "choices": [
+        { "choice": "SqlServer", "description": "Microsoft SQL Server" },
+        { "choice": "PostgreSql", "description": "PostgreSQL (version 18 or later)" }
+      ],
+      "replaces": "RESTWORLD_DB_PROVIDER"
+    },
+    "safeName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "safe",
+      "replaces": "RESTWORLD_SAFE_NAME"
+    },
+    "lowerName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "lower",
+      "replaces": "RESTWORLD_LOWER_NAME"
+    },
+    "resourceName": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "string",
+      "parameters": {
+        "source": "name",
+        "steps": [ { "regex": "[^A-Za-z0-9-]", "replacement": "-" } ]
+      },
+      "replaces": "RESTWORLD_RESOURCE_NAME"
+    },
+    "AspirePort": {
+      "type": "generated",
+      "generator": "random",
+      "parameters": { "low": 17000, "high": 17299 },
+      "replaces": "RESTWORLD_ASPIRE_PORT"
+    },
+    "AspireHttpPort": {
+      "type": "generated",
+      "generator": "random",
+      "parameters": { "low": 15000, "high": 15299 },
+      "replaces": "RESTWORLD_ASPIRE_HTTP_PORT"
+    },
+    "AspireOtlpPort": {
+      "type": "generated",
+      "generator": "random",
+      "parameters": { "low": 21000, "high": 21299 },
+      "replaces": "RESTWORLD_ASPIRE_OTLP_PORT"
+    },
+    "AspireResourcePort": {
+      "type": "generated",
+      "generator": "random",
+      "parameters": { "low": 22000, "high": 22299 },
+      "replaces": "RESTWORLD_ASPIRE_RESOURCE_PORT"
+    },    "ApiPort": {
+      "type": "generated",
+      "generator": "random",
+      "parameters": { "low": 5100, "high": 5399 },
+      "replaces": "RESTWORLD_API_PORT"
+    },
+    "ClientPort": {
+      "type": "generated",
+      "generator": "random",
+      "parameters": { "low": 5400, "high": 5699 },
+      "replaces": "RESTWORLD_CLIENT_PORT"
+    },
+    "UserSecretsId": {
+      "type": "generated",
+      "generator": "guid",
+      "parameters": { "defaultFormat": "d" },
+      "replaces": "00000000-0000-0000-0000-RESTWORLDAPP"
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "rename": {
+        "MyRestWorldApp.Data/Migrations.SqlServer/": "MyRestWorldApp.Data/Migrations/",
+        "MyRestWorldApp.Data/Migrations.PostgreSql/": "MyRestWorldApp.Data/Migrations/"
+      },
+      "modifiers": [
+        {
+          "condition": "(!Frontend)",
+          "exclude": [ "MyRestWorldApp.Client/**", "MyRestWorldApp.Client.Angular/**" ]
+        },
+        {
+          "condition": "(!Aspire)",
+          "exclude": [ "MyRestWorldApp.Aspire.AppHost/**" ]
+        },
+        {
+          "condition": "(Database == \"PostgreSql\")",
+          "exclude": [ "MyRestWorldApp.Data/Migrations.SqlServer/**" ]
+        },
+        {
+          "condition": "(Database != \"PostgreSql\")",
+          "exclude": [ "MyRestWorldApp.Data/Migrations.PostgreSql/**" ]
+        },
+        {
+          "exclude": [ "**/bin/**", "**/obj/**", "**/node_modules/**", "**/.angular/**", "**/dist/**" ]
+        }
+      ]
+    }
+  ],
+  "postActions": [
+    {
+      "description": "Restore the NuGet packages of the solution.",
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "args": { "files": [ "MyRestWorldApp.slnx" ] },
+      "manualInstructions": [ { "text": "Run 'dotnet restore'" } ],
+      "continueOnError": true
+    }
+  ]
+}

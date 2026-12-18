@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="RESTworld.Business" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\MyRestWorldApp.Data\MyRestWorldApp.Data.csproj" />
+    </ItemGroup>
+
+</Project>

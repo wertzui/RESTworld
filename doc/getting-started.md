@@ -6,6 +6,17 @@ This guide walks through the recommended solution layout, shows how to bootstrap
 
 The **ExampleBlog** sample demonstrates the full stack, including pipelines, authorization, and the Angular client. Browse it at [`src/Example/ExampleBlog`](../src/Example/ExampleBlog) or online at <https://github.com/wertzui/RESTworld/tree/main/src/Example/ExampleBlog>.
 
+## Start from the template
+
+The quickest way to get a working solution is the `dotnet new` template (also available in Visual Studio under *Create a new project*). It creates the solution described below with one complete `TodoItem` example, comments that guide you through adding your own endpoints, an optional Angular frontend and an optional Aspire AppHost:
+
+```powershell
+dotnet new install RESTworld.Templates
+dotnet new restworld -n MyApi --database SqlServer --frontend true --aspire true
+```
+
+`--database` can be `SqlServer` (default) or `PostgreSql`. See [`src/Template`](../src/Template) for details.
+
 ## Recommended solution structure
 
 When creating a new API named `MyApi`, structure your solution into focused projects:

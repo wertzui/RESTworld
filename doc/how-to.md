@@ -6,7 +6,8 @@ Task-oriented entry point for building an application on RESTworld. Each row poi
 
 | I want to… | Read | Agent skill |
 |---|---|---|
-| Create a new solution | [Getting Started](getting-started.md), [Health and Operations](health-and-operations.md) | `restworld-bootstrap-solution` |
+| Create a new solution from the `dotnet new` template | [Getting Started](getting-started.md), [Template](../src/Template/README.md) | `restworld-template` |
+| Create a new solution by hand | [Getting Started](getting-started.md), [Health and Operations](health-and-operations.md) | `restworld-bootstrap-solution` |
 | Add a complete new endpoint for an entity | [Getting Started](getting-started.md) | `restworld-add-entity-endpoint` |
 | Define entities and the `DbContext`, run migrations | [Entities and Database](entities-and-database.md) | `restworld-create-entity-and-dbcontext` |
 | Define the DTOs for an entity | [DTO Types and Roles](dto-types.md) | `restworld-create-dtos` |

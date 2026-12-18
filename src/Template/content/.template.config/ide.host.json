@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json.schemastore.org/ide.host",
+  "icon": "icon.png",
+  "symbolInfo": [
+    {
+      "id": "Database",
+      "name": { "text": "Database" },
+      "isVisible": true
+    },
+    {
+      "id": "Frontend",
+      "name": { "text": "Include the Angular frontend" },
+      "isVisible": true
+    },
+    {
+      "id": "Aspire",
+      "name": { "text": "Include an Aspire AppHost" },
+      "isVisible": true
+    }
+  ]
+}

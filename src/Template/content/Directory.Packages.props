@@ -1,0 +1,27 @@
+<Project>
+    <!-- All NuGet package versions of the solution are managed here (Central Package Management). -->
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- RESTworld -->
+        <PackageVersion Include="RESTworld.AspNetCore" Version="41.1.0" />
+        <PackageVersion Include="RESTworld.Business" Version="28.0.3" />
+        <PackageVersion Include="RESTworld.Client.AspNetCore" Version="30.0.0" />
+        <PackageVersion Include="RESTworld.Common" Version="12.0.2" />
+        <PackageVersion Include="RESTworld.EntityFrameworkCore" Version="10.1.0" />
+        <PackageVersion Include="RESTworld.Testing" Version="18.0.1" />
+        <!-- Entity Framework Core tooling (dotnet ef) -->
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+        <!-- Tests -->
+        <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+        <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
+        <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
+        <!-- Aspire -->
+        <PackageVersion Include="Aspire.Hosting.JavaScript" Version="17.0.1" />
+        <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
+        <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
+        <PackageVersion Include="HealthChecks.Kubernetes.Aspire.Hosting" Version="3.0.0" />
+    </ItemGroup>
+</Project>

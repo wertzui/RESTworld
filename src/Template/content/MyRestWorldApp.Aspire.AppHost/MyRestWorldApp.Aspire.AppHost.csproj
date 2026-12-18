@@ -1,0 +1,30 @@
+<Project Sdk="Aspire.AppHost.Sdk/17.0.0">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0</TargetFramework>
+        <IsAspireHost>true</IsAspireHost>
+        <UserSecretsId>00000000-0000-0000-0000-RESTWORLDAPP</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!--#if (Frontend)-->
+        <PackageReference Include="Aspire.Hosting.JavaScript" />
+        <!--#endif-->
+        <!--#if (Database == "PostgreSql")-->
+        <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+        <!--#else-->
+        <PackageReference Include="Aspire.Hosting.SqlServer" />
+        <!--#endif-->
+        <PackageReference Include="HealthChecks.Kubernetes.Aspire.Hosting" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\MyRestWorldApp\MyRestWorldApp.csproj" />
+        <!--#if (Frontend)-->
+        <ProjectReference Include="..\MyRestWorldApp.Client\MyRestWorldApp.Client.csproj" />
+        <ProjectReference Include="..\MyRestWorldApp.Client.Angular\MyRestWorldApp.Client.Angular.esproj" />
+        <!--#endif-->
+    </ItemGroup>
+
+</Project>

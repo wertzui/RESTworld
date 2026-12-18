@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "MyRestWorldApp.Client": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:RESTWORLD_CLIENT_PORT",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

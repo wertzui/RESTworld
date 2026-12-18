@@ -10,7 +10,7 @@ argument-hint: 'Give the solution name (e.g. MyShop), the DbContext name, whethe
 - Starting a brand-new API (and optionally Angular UI) on RESTworld
 - You need the project layout, package references, `Program.cs`, `appsettings.json` and Aspire wiring in one place
 
-After the skeleton runs, add resources with [restworld-add-entity-endpoint](../restworld-add-entity-endpoint/SKILL.md). The reference implementation is `src/Example/ExampleBlog` in the RESTworld repository.
+The `dotnet new restworld` template creates this layout (plus a working example) in one command, see [restworld-template](../restworld-template/SKILL.md); use the manual steps below when you cannot use the template. After the skeleton runs, add resources with [restworld-add-entity-endpoint](../restworld-add-entity-endpoint/SKILL.md). The reference implementation is `src/Example/ExampleBlog` in the RESTworld repository.
 
 ## Project Layout (`MyApi` = your solution name)
 

@@ -1,0 +1,21 @@
+<Solution>
+  <!--#if (Aspire)-->
+  <Folder Name="/Aspire/">
+    <Project Path="MyRestWorldApp.Aspire.AppHost/MyRestWorldApp.Aspire.AppHost.csproj" />
+  </Folder>
+  <!--#endif-->
+  <!--#if (Frontend)-->
+  <Folder Name="/Frontend/">
+    <Project Path="MyRestWorldApp.Client.Angular/MyRestWorldApp.Client.Angular.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+    <Project Path="MyRestWorldApp.Client/MyRestWorldApp.Client.csproj" />
+  </Folder>
+  <!--#endif-->
+  <Project Path="MyRestWorldApp.Business/MyRestWorldApp.Business.csproj" />
+  <Project Path="MyRestWorldApp.Common/MyRestWorldApp.Common.csproj" />
+  <Project Path="MyRestWorldApp.Data/MyRestWorldApp.Data.csproj" />
+  <Project Path="MyRestWorldApp.Tests/MyRestWorldApp.Tests.csproj" />
+  <Project Path="MyRestWorldApp/MyRestWorldApp.csproj" />
+</Solution>
