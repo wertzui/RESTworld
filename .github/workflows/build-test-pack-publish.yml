@@ -54,5 +54,5 @@ jobs:
       id-token: write   # Required for npm trusted publishing (OIDC)
     uses: wertzui/Actions/.github/workflows/npm-build.yaml@main
     with:
-      node_version: '24'
+      node_version: '26'
       workspace_package_json: src/RESTworld/RESTworld.Client.Angular/package.json
