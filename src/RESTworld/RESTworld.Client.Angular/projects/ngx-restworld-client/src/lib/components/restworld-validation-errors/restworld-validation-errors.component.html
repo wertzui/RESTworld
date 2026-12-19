@@ -1,17 +1,16 @@
-@if (property() && property()?.type !== PropertyType.Hidden) {
-    <val-errors [controlName]="name()">
-        <ng-template valError="required"><p-message severity="error" variant="simple" size="small">The field '{{prompt()}}' is required.</p-message></ng-template>
-        <ng-template valError="email"><p-message severity="error" variant="simple" size="small">'{{prompt()}}' must be a valid email address.</p-message></ng-template>
-        <ng-template valError="min" let-error="error"><p-message severity="error" variant="simple" size="small">'{{prompt()}}' must be equal or greater than or equal to {{ error.min }}.</p-message></ng-template>
-        <ng-template valError="max" let-error="error"><p-message severity="error" variant="simple" size="small">'{{prompt()}}' must be smaller than or equal to {{ error.max }}.</p-message></ng-template>
-        <ng-template valError="minlength" let-error="error"><p-message severity="error" variant="simple" size="small">The length of '{{prompt()}}' must be equal or greater than or equal to {{ error.requiredLength }}.</p-message></ng-template>
-        <ng-template valError="maxlength" let-error="error"><p-message severity="error" variant="simple" size="small">The length of '{{prompt()}}' must be shorter than or equal to {{ error.requiredLength }}.</p-message></ng-template>
-        <ng-template valError="pattern" let-error="error"><p-message severity="error" variant="simple" size="small">The value for '{{prompt()}}' does not match the pattern {{ error }}.</p-message></ng-template>
-        <ng-template valError="remote" let-error="error"><p-message severity="error" variant="simple" size="small">{{ error }}</p-message></ng-template>
-    </val-errors>
+@let propertyMessages = this.propertyMessages();
+@if (propertyMessages.length > 0) {
+    <div class="rw-validation-errors">
+        @for (message of propertyMessages; track $index) {
+            <p-message severity="error" variant="simple" size="small">{{ message }}</p-message>
+        }
+    </div>
 }
-@if (form()) {
-    <val-errors [control]="form()!">
-        <ng-template valError="remote" let-error="error"><p-message severity="error" variant="simple" size="small">{{ error }}</p-message></ng-template>
-    </val-errors>
+@let formMessages = this.formMessages();
+@if (formMessages.length > 0) {
+    <div class="rw-validation-errors">
+        @for (message of formMessages; track $index) {
+            <p-message severity="error" variant="simple" size="small">{{ message }}</p-message>
+        }
+    </div>
 }

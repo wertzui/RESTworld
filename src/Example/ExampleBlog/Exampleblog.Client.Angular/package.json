@@ -38,17 +38,16 @@
         "cldr-dates-modern": "45.0.0",
         "cldr-numbers-modern": "45.0.0",
         "clr-format": "0.5.2",
+        "jest-editor-support": "*",
         "ng-http-caching": "22.1.0",
         "ngx-image-cropper": "9.1.6",
-        "ngx-valdemort": "16.0.0",
         "primeflex": "4.0.0",
         "primeicons": "7.0.0",
         "primeng": "21.1.9",
+        "run-script-os": "*",
         "rxjs": "7.8.2",
         "uri-templates-es": "2.0.2",
-        "zone.js": "0.16.1",
-        "run-script-os": "*",
-        "jest-editor-support": "*"
+        "zone.js": "0.16.1"
     },
     "overrides": {
         "primeng": {
@@ -61,12 +60,12 @@
         }
     },
     "devDependencies": {
-        "@angular/build": "22.0.8",
         "@angular-eslint/builder": "22.1.0",
         "@angular-eslint/eslint-plugin": "22.1.0",
         "@angular-eslint/eslint-plugin-template": "22.1.0",
         "@angular-eslint/schematics": "22.1.0",
         "@angular-eslint/template-parser": "22.1.0",
+        "@angular/build": "22.0.8",
         "@angular/cli": "22.0.8",
         "@angular/compiler-cli": "22.0.8",
         "@angular/language-service": "22.0.8",

@@ -76,7 +76,7 @@ bootstrapApplication(AppComponent, {
 - The example imports `@primeuix/themes`; the setup doc snippet still shows `@primeng/themes`.
 - Shell (`app.component.html`): `<app-navigation>` (a `p-menubar [model]="AppMenu"`), `<router-outlet>`, `<p-toast>`.
 - `angular.json` `styles` in the example: `@fortawesome/fontawesome-free/css/all.css`, `primeflex/primeflex.css`, `primeicons/primeicons.css`, `src/styles.css`. Library templates use Font Awesome icons and PrimeFlex classes, so keep them.
-- Install `@wertzui/ngx-restworld-client` plus its `peerDependencies`; the example's `package.json` is a known-good set (PrimeNG, `@primeuix/themes`, `primeflex`, `primeicons`, `@fortawesome/fontawesome-free`, `@wertzui/ngx-hal-client`, `ngx-valdemort`, `ng-http-caching`, `ngx-image-cropper`, `clr-format`, `uri-templates-es`, `@odata/parser`, `cldr-*`, `@opentelemetry/*`).
+- Install `@wertzui/ngx-restworld-client` plus its `peerDependencies`; the example's `package.json` is a known-good set (PrimeNG, `@primeuix/themes`, `primeflex`, `primeicons`, `@fortawesome/fontawesome-free`, `@wertzui/ngx-hal-client`, `ng-http-caching`, `ngx-image-cropper`, `clr-format`, `uri-templates-es`, `@odata/parser`, `cldr-*`, `@opentelemetry/*`).
 
 ## Step 2: Routes and Menu (`app.routes.ts`)
 ```ts

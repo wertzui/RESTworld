@@ -87,7 +87,7 @@ describe('ProblemService', () => {
 
   describe('scrollToFirstValidationError', () => {
     // Regression test: the selector used to only match the Reactive Forms `<rw-validation-errors>` DOM
-    // structure (ngx-valdemort's `<val-errors><div>...`), so it silently found nothing - and never scrolled -
+    // structure (a `<div>` without `<p-message>`), so it silently found nothing - and never scrolled -
     // for forms built with `<rw-signal-form>`/`<rw-signal-validation-errors>`, which renders its own
     // `<div class="rw-signal-validation-errors"><p-message>...` structure instead.
     let scrollIntoViewSpy: ReturnType<typeof vi.fn>;
@@ -104,8 +104,8 @@ describe('ProblemService', () => {
     });
 
     it('should scroll to the first error for the Reactive Forms <rw-validation-errors> DOM structure', () => {
-      document.body.innerHTML = '<rw-validation-errors><val-errors><div>The field is required.</div></val-errors></rw-validation-errors>';
-      const errorDiv = document.querySelector('rw-validation-errors>val-errors>div') as Element;
+      document.body.innerHTML = '<rw-validation-errors><div class="rw-validation-errors"><p-message>The field is required.</p-message></div></rw-validation-errors>';
+      const errorDiv = document.querySelector('rw-validation-errors>div.rw-validation-errors>p-message') as Element;
       (errorDiv as unknown as { scrollIntoView: typeof scrollIntoViewSpy }).scrollIntoView = scrollIntoViewSpy;
 
       ProblemService.scrollToFirstValidationError();

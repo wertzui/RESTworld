@@ -19,15 +19,14 @@ export class ProblemService {
     /**
      * Scrolls to the first validation error.
      * @param nativeElement Any parent element of the <rw-validation-errors> or <rw-signal-validation-errors>. If not provided, the document will be used.
-     * @remarks Matches both the Reactive Forms `<rw-validation-errors>` (which renders ngx-valdemort's
-     * `<val-errors><div>...`) and the Signal Forms `<rw-signal-validation-errors>` (which renders its own
-     * `<div class="rw-signal-validation-errors"><p-message>...`) DOM structures, so this works for forms built
+     * @remarks Matches both the Reactive Forms `<rw-validation-errors>` and the Signal Forms `<rw-signal-validation-errors>` (which render
+     * `<div class="rw-validation-errors"><p-message>...` or `<div class="rw-signal-validation-errors"><p-message>...`) DOM structures, so this works for forms built
      * with either `<rw-form>`/`<rw-validation-errors>` or `<rw-signal-form>`/`<rw-signal-validation-errors>`.
      */
     public static scrollToFirstValidationError(nativeElement?: HTMLElement): void {
         const enclosingElement = nativeElement ?? document;
         setTimeout(() => {
-            const validationErrorElements = enclosingElement.querySelectorAll('rw-validation-errors>val-errors>div, rw-signal-validation-errors>div.rw-signal-validation-errors>p-message');
+            const validationErrorElements = enclosingElement.querySelectorAll('rw-validation-errors>div.rw-validation-errors>p-message, rw-signal-validation-errors>div.rw-signal-validation-errors>p-message');
             if (validationErrorElements.length === 0)
                 return;
 

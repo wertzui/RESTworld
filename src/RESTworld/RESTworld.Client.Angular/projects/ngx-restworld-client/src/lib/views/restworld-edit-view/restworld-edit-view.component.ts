@@ -2,7 +2,6 @@ import { Component, ContentChild, TemplateRef, computed, effect, input, model, r
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 import { Router } from "@angular/router";
 import { ProblemDetails, PropertyType, Resource, Template, Templates } from "@wertzui/ngx-hal-client";
-import { ValdemortConfig } from "ngx-valdemort";
 import { MessageService } from "primeng/api";
 import { ConfirmDialogModule } from "primeng/confirmdialog";
 import { SkeletonModule } from "primeng/skeleton";
@@ -56,10 +55,7 @@ export class RESTworldEditViewComponent {
         private readonly _clients: RestWorldClientCollection,
         private readonly _messageService: MessageService,
         private readonly _problemService: ProblemService,
-        private readonly _router: Router,
-        valdemortConfig: ValdemortConfig) {
-        valdemortConfig.errorClasses = "p-error text-sm";
-    }
+        private readonly _router: Router) {}
 
     public get PropertyType() {
         return PropertyType;
